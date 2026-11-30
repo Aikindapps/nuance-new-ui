@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
+import { useIsMobileViewport } from "../../../lib/useIsMobileViewport";
 import { ActivityError } from "../components/ActivityPrimitives";
 import { useMyTags } from "../../home/hooks/useMyTags";
 import { useUnfollowTag } from "../../article/hooks/useUnfollowTag";
@@ -29,9 +30,15 @@ import type { PostTagModel__1 } from "../../../candid/PostCore/PostCore";
 // Toaster: the app's standard toast (D-43 keeps the coloured toast; the
 // frame's dark pill is not used). Shown once the unfollow succeeds, like the
 // Following section, so Undo can never race an unfinished unfollow.
+//
+// NIC-571 gives the view its phone layout (frames 3358:5662 / 5758 / 5810 /
+// 5866 / 6062). The toast stays the coloured one (D-43). The divider-to-content
+// gap on phone is 16 (the frame draws 15). Phone = base classes, desktop = lg:.
 
-// Skeleton pill widths (design px) -- Loading frame 2827:5578.
+// Skeleton pill widths (design px) -- Loading frames 2827:5578 (desktop) and
+// 3358:5810 (phone).
 const SKELETON_WIDTHS = [140, 180, 120, 160, 200, 150, 170, 130];
+const SKELETON_WIDTHS_PHONE = [110, 90, 140, 70, 120, 150, 100, 130, 90, 120];
 
 function fill(template: string, key: string, value: string): string {
   // Function form so "$" in a topic name is never read as a pattern.
@@ -39,12 +46,12 @@ function fill(template: string, key: string, value: string): string {
 }
 
 // Title row, then the full-width 1px rule (NUR/Black/20%); 24 above and
-// below it, as in every SS8.3 Topics frame.
+// below it on desktop (20 above, 16 below on phone).
 function TopicsHeader({ count }: { count?: number }) {
   return (
     <>
-      <div className="flex items-center gap-[calc(12*var(--fpx))]">
-        <h1 className="text-[length:calc(28*var(--fpx))] font-semibold leading-[calc(34/28)] text-ink-80">
+      <div className="mt-[calc(20*var(--fpx))] flex items-center gap-[calc(12*var(--fpx))] lg:mt-0">
+        <h1 className="text-[length:calc(18*var(--fpx))] font-semibold leading-[calc(28/18)] text-ink-80 lg:text-[length:calc(28*var(--fpx))] lg:leading-[calc(34/28)]">
           {c.title}
         </h1>
         {count !== undefined && (
@@ -56,12 +63,14 @@ function TopicsHeader({ count }: { count?: number }) {
           </span>
         )}
       </div>
-      <div className="my-[calc(24*var(--fpx))] h-px w-full bg-ink-border/20" />
+      <div className="mb-[calc(16*var(--fpx))] mt-[calc(20*var(--fpx))] h-px w-full bg-ink-border/20 lg:mb-[calc(24*var(--fpx))] lg:mt-[calc(24*var(--fpx))]" />
     </>
   );
 }
 
 function TopicsLoading() {
+  const isMobile = useIsMobileViewport();
+  const widths = isMobile ? SKELETON_WIDTHS_PHONE : SKELETON_WIDTHS;
   return (
     <div
       role="status"
@@ -69,7 +78,7 @@ function TopicsLoading() {
       aria-label={c.loadingAriaLabel}
       className="flex flex-wrap gap-[calc(16*var(--fpx))]"
     >
-      {SKELETON_WIDTHS.map((w, i) => (
+      {widths.map((w, i) => (
         <Skeleton
           key={i}
           variant="rounded"
@@ -87,21 +96,21 @@ function TopicsLoading() {
 
 function TopicsEmpty() {
   return (
-    <div className="flex flex-col items-center gap-[calc(12*var(--fpx))] py-[calc(48*var(--fpx))] text-center">
+    <div className="flex flex-col items-center gap-[calc(12*var(--fpx))] pt-[calc(72*var(--fpx))] text-center lg:py-[calc(48*var(--fpx))]">
       {/* Grey placeholder glyph (48 circle, #202123 @20%) -- decorative. */}
       <div
         aria-hidden
         className="size-[calc(48*var(--fpx))] rounded-full bg-ink/20"
       />
-      <p className="text-[length:calc(22*var(--fpx))] font-bold leading-[calc(32/22)] text-black">
+      <p className="text-[length:calc(18*var(--fpx))] font-bold leading-[calc(22/18)] text-ink lg:text-[length:calc(22*var(--fpx))] lg:leading-[calc(32/22)] lg:text-black">
         {c.emptyHeading}
       </p>
-      <p className="text-[length:calc(16*var(--fpx))] leading-[calc(19/16)] text-ink-60">
+      <p className="w-full text-[length:calc(16*var(--fpx))] font-medium leading-[calc(19/16)] text-ink-60 lg:w-auto lg:font-normal">
         {c.emptyBody}
       </p>
       <Link
         to={c.emptyCtaHref}
-        className="bg-brand-gradient-button inline-flex h-[calc(48*var(--fpx))] items-center justify-center rounded-card px-[calc(24*var(--fpx))] text-body font-medium text-white shadow-[var(--shadow-purple-glow-medium)] transition-opacity hover:opacity-90"
+        className="bg-brand-gradient-button mt-[calc(24*var(--fpx))] inline-flex h-[calc(48*var(--fpx))] w-[calc(200*var(--fpx))] items-center justify-center rounded-card px-[calc(24*var(--fpx))] text-body font-medium text-white shadow-[var(--shadow-purple-glow-medium)] transition-opacity hover:opacity-90 lg:mt-0 lg:w-auto"
       >
         {c.emptyCtaLabel}
       </Link>
@@ -138,10 +147,11 @@ function TopicPill({
           e.stopPropagation();
           onUnfollow();
         }}
-        className="relative z-[1] -m-[calc(7*var(--fpx))] grid shrink-0 place-items-center rounded-full p-[calc(7*var(--fpx))] text-brand-purple/80 transition-colors hover:bg-brand-purple/10"
+        className="relative z-[1] -m-[calc(13*var(--fpx))] grid shrink-0 place-items-center rounded-full p-[calc(13*var(--fpx))] text-brand-purple/80 lg:-m-[calc(7*var(--fpx))] lg:p-[calc(7*var(--fpx))] transition-colors hover:bg-brand-purple/10"
       >
-        {/* 18px glyph per the frame; the 7px padding (cancelled by the
-            negative margin) gives a 32px hit area without widening the pill. */}
+        {/* 18px glyph per the frame; the padding (cancelled by the negative
+            margin) gives a 44px hit area on phone (13) and 32px on desktop
+            (7) without widening the pill. */}
         <IconClose className="size-[calc(18*var(--fpx))]" />
       </button>
     </li>
