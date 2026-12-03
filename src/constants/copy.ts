@@ -251,7 +251,6 @@ export const writeArticleCopy = {
   premium: {
     // The mint setup's own strings (both widths) live in
     // features/write/sections/premiumMintSheetCopy.ts.
-    mintCta: "Mint as premium",
     keysMinHint: "This publication has {count} editors, so the minimum is {min} keys.",
     keysCountError: "Couldn't check this publication's editors. Please try again.",
     processingTitle: "Minting your article",

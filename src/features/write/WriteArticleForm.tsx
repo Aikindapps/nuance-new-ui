@@ -201,6 +201,7 @@ export function WriteArticleForm({
     tags: string[];
     pubH: string;
     category: string;
+    scheduleAt: () => bigint | null;
   } | null>(null);
   const isMobile = useIsMobileViewport();
   // Phone: the action pill's More sheet (Preview, Save) is open (NIC-539).
@@ -565,6 +566,11 @@ export function WriteArticleForm({
   const saveLabel = isPublished ? C.actionBar.saveChanges : C.actionBar.saveDraft;
   const backLabel = back.fromPublication ? back.label : "Go back";
 
+  const goesLiveMessage = (scheduled: bigint) =>
+    publishScheduleCopy.goesLive
+      .replace("{date}", formatGoesLive(localDateISO(new Date(Number(scheduled)))))
+      .replace("{time}", formatClock12h(clockHHMM(new Date(Number(scheduled)))));
+
   // The limited-edition mint setup. Phone: bottom sheet via the modal
   // service; desktop: a step inside PublishView (mintStep). `close` leaves
   // the setup (Back); Publish = save with premium, then close, toast and
@@ -573,6 +579,7 @@ export function WriteArticleForm({
     tags: string[],
     pubH: string,
     category: string,
+    scheduleAt: () => bigint | null,
     close: () => void,
   ) => (
     <PremiumMintView
@@ -582,20 +589,25 @@ export function WriteArticleForm({
       publicationHandle={pubH}
       onCancel={close}
       onMint={async (premium) => {
+        // Recomputed now: a stale past pick publishes immediately.
+        const scheduled = scheduleAt();
         const post = await doSave(
           false,
           tags,
           pubH,
           premium,
           false,
-          null,
+          scheduled,
           undefined,
           category,
         );
         if (post) {
           close();
           setPublishView(null);
-          show(C.toasts.published, "success");
+          show(
+            scheduled === null ? C.toasts.published : goesLiveMessage(scheduled),
+            "success",
+          );
           navigate(post.url || "/");
           return true;
         }
@@ -777,22 +789,23 @@ export function WriteArticleForm({
                   mintTarget.tags,
                   mintTarget.pubH,
                   mintTarget.category,
+                  mintTarget.scheduleAt,
                   () => setMintTarget(null),
                 )
               : null
           }
-          onMintPremium={(tags, pubH, category) => {
+          onMintPremium={(tags, pubH, category, scheduleAt) => {
             // Guard: migrate path not needed (article is new, already in this
             // pub, or an existing publication article locked to its own pub).
             const migrateNotNeeded =
               lockedPubHandle !== null || postId === "" || savedPubHandle === pubH;
             if (!migrateNotNeeded) return;
             if (!isMobile) {
-              setMintTarget({ tags, pubH, category });
+              setMintTarget({ tags, pubH, category, scheduleAt });
               return;
             }
             modal.open(
-              mintView(tags, pubH, category, () => modal.close()),
+              mintView(tags, pubH, category, scheduleAt, () => modal.close()),
               { ariaLabelledBy: PREMIUM_MINT_VIEW_TITLE_ID, dismissable: false },
             );
           }}
@@ -856,19 +869,7 @@ export function WriteArticleForm({
                   const successMessage =
                     scheduledPublishedDate === null
                       ? publishSheetCopy.publishedToast
-                      : publishScheduleCopy.goesLive
-                          .replace(
-                            "{date}",
-                            formatGoesLive(
-                              localDateISO(new Date(Number(scheduledPublishedDate))),
-                            ),
-                          )
-                          .replace(
-                            "{time}",
-                            formatClock12h(
-                              clockHHMM(new Date(Number(scheduledPublishedDate))),
-                            ),
-                          );
+                      : goesLiveMessage(scheduledPublishedDate);
                   show(successMessage, "success");
                   navigate(post.url || "/");
                 }

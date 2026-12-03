@@ -11,6 +11,7 @@ import { TopicPicker } from "./TopicPicker";
 import { IconChevronDown } from "../../../components/ui/icons/IconChevronDown";
 import { IconChevronLeft } from "../../../components/ui/icons/IconChevronLeft";
 import { publishAccessCopy } from "./publishAccessCopy";
+import { publishAsCopy } from "./publishAsCopy";
 import { useSubscriptionAvailable } from "../hooks/useSubscriptionAvailable";
 import { publishScheduleCopy } from "./publishScheduleCopy";
 import { PublishScheduleField } from "./PublishScheduleField";
@@ -66,6 +67,7 @@ export function PublishView({
     tagIds: string[],
     publicationHandle: string,
     category: string,
+    scheduleAt: () => bigint | null,
   ) => void;
   articleSavedToCanister?: boolean;
   savedPublicationHandle?: string | null;
@@ -87,7 +89,6 @@ export function PublishView({
   initialCategory?: string;
 }) {
   const c = writeArticleCopy.publish;
-  const cp = writeArticleCopy.premium;
   const isMobile = useIsMobileViewport();
   const [selected, setSelected] = useState<string[]>(initialTagIds);
   const [pickedPubHandle, setPubHandle] = useState<string | null>(initialPublicationHandle);
@@ -98,8 +99,11 @@ export function PublishView({
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState(initialCategory ?? "");
   const [categoryOpen, setCategoryOpen] = useState(false);
-  const [membersOnly, setMembersOnly] = useState(initialMembersOnly ?? false);
+  const [publishAs, setPublishAs] = useState<"everyone" | "subscribers" | "nft">(
+    initialMembersOnly ? "subscribers" : "everyone",
+  );
   const [accessOpen, setAccessOpen] = useState(false);
+  const [publishAsOpen, setPublishAsOpen] = useState(false);
   const [pubDate, setPubDate] = useState(() =>
     localDateISO(new Date()),
   );
@@ -108,11 +112,10 @@ export function PublishView({
   const mintShown = !isMobile && mintStep != null;
 
   const selectedPub = publications.find((p) => p.publicationName === pubHandle);
-  const premiumEligible =
+  const nftOffered =
     mode === "publish" &&
     pubHandle !== null &&
     selectedPub?.isEditor === true &&
-    coverPresent === true &&
     onMintPremium != null &&
     (lockedPublication != null ||
       articleSavedToCanister !== true ||
@@ -138,6 +141,8 @@ export function PublishView({
   // the article; a writer's submission is filed later by the editor, and
   // My profile has no categories. The field hides itself when the
   // publication has none.
+  const showPublishAs =
+    showAccess && pubHandle !== null && selectedPub?.isEditor === true;
   const showCategory = pubHandle !== null && selectedPub?.isEditor === true;
   // Publish date & time (NIC-418): hidden in Draft mode, hidden for a
   // writer's "Submit to publication", and hidden when editing an already
@@ -157,7 +162,18 @@ export function PublishView({
   // When the selected target has no subscriptions, treat membersOnly as false
   // (derived, not mutated) so the display and confirm payload both reset to
   // Everyone without a separate effect-driven setState.
-  const effectiveMembersOnly = subscriptionAvailable === false ? false : membersOnly;
+  // The NFT choice likewise falls back to Everyone when it is not offered.
+  const effectivePublishAs =
+    publishAs === "nft" && !nftOffered
+      ? "everyone"
+      : publishAs === "subscribers" && subscriptionAvailable === false
+        ? "everyone"
+        : publishAs;
+  const effectiveMembersOnly = effectivePublishAs === "subscribers";
+  const nftChosen = showPublishAs && effectivePublishAs === "nft";
+  const nftNoCover = nftChosen && coverPresent !== true;
+  const publishAsRef = useRef<HTMLDivElement>(null);
+  const publishAsListId = "publish-as-listbox";
 
   // Ref wrapping the publish-to field + foldout panel for outside-click close.
   const publishToRef = useRef<HTMLDivElement>(null);
@@ -169,7 +185,9 @@ export function PublishView({
       if (e.key === "Escape") {
         // The mint step handles its own Escape (= its Back).
         if (mintShown) return;
-        if (accessOpen) {
+        if (publishAsOpen) {
+          setPublishAsOpen(false);
+        } else if (accessOpen) {
           setAccessOpen(false);
         } else if (timeOpen) {
           setTimeOpen(false);
@@ -184,19 +202,19 @@ export function PublishView({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, accessOpen, timeOpen, categoryOpen, onBack, mintShown]);
+  }, [open, accessOpen, publishAsOpen, timeOpen, categoryOpen, onBack, mintShown]);
 
   // Swapping to the mint step starts it at the top of the page; coming
-  // Back puts focus on "Mint as premium" again (which also scrolls it
+  // Back puts focus on "Premium setup" again (which also scrolls it
   // into view), since the step's own Back button is gone.
   const overlayRef = useRef<HTMLDivElement>(null);
-  const mintButtonRef = useRef<HTMLButtonElement>(null);
+  const premiumSetupRef = useRef<HTMLButtonElement>(null);
   const wasMintShown = useRef(false);
   useEffect(() => {
     if (mintShown) {
       if (overlayRef.current) overlayRef.current.scrollTop = 0;
     } else if (wasMintShown.current) {
-      mintButtonRef.current?.focus();
+      premiumSetupRef.current?.focus();
     }
     wasMintShown.current = mintShown;
   }, [mintShown]);
@@ -221,6 +239,27 @@ export function PublishView({
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [accessOpen]);
+
+  useEffect(() => {
+    if (!publishAsOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (publishAsRef.current?.contains(e.target as Node)) return;
+      setPublishAsOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [publishAsOpen]);
+
+  // Opens the limited-edition mint setup; the schedule is recomputed when the
+  // setup's Publish is pressed (a stale past pick publishes immediately).
+  const openMint = () => {
+    if (selected.length < 1 || pubHandle === null) return;
+    onMintPremium!(selected, pubHandle, category, () => {
+      if (!showSchedule) return null;
+      const ms = scheduleMsIfFuture(pubDate, pubTime, new Date());
+      return ms === null ? null : BigInt(ms);
+    });
+  };
 
   const inFlightRef = useRef(false);
   const confirm = async () => {
@@ -254,10 +293,10 @@ export function PublishView({
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!isMobile) return;
-    if (!open && !accessOpen && !timeOpen && !categoryOpen) return;
+    if (!open && !accessOpen && !publishAsOpen && !timeOpen && !categoryOpen) return;
     const listbox = scrollRef.current?.querySelector('[role="listbox"]');
     listbox?.scrollIntoView({ block: "nearest" });
-  }, [isMobile, open, accessOpen, timeOpen, categoryOpen]);
+  }, [isMobile, open, accessOpen, publishAsOpen, timeOpen, categoryOpen]);
 
   const displayLabel = pubHandle ?? c.personalOption;
 
@@ -280,6 +319,14 @@ export function PublishView({
           ? publishScheduleCopy.scheduleButton
           : c.publishButton
       : c.saveDraftButton;
+
+  const publishAsOptions = [
+    { value: "everyone" as const, title: publishAsCopy.everyone, description: publishAsCopy.everyoneDescription },
+    { value: "subscribers" as const, title: publishAsCopy.subscribersOnly, description: publishAsCopy.subscribersDescription },
+    ...(nftOffered
+      ? [{ value: "nft" as const, title: publishAsCopy.nft, description: publishAsCopy.nftDescription }]
+      : []),
+  ];
 
   const fields = (
     <>
@@ -506,7 +553,7 @@ export function PublishView({
       )}
 
       {/* Access: Everyone / Only subscribers (NIC-419). Publish mode only. */}
-      {showAccess && (
+      {showAccess && !showPublishAs && (
         <div className="flex flex-col gap-[calc(6*var(--fpx))]">
           <label className="text-label font-bold text-ink">
             {publishAccessCopy.label}
@@ -538,7 +585,7 @@ export function PublishView({
                 <li role="option" aria-selected={!effectiveMembersOnly}>
                   <button
                     type="button"
-                    onClick={() => { setMembersOnly(false); setAccessOpen(false); }}
+                    onClick={() => { setPublishAs("everyone"); setAccessOpen(false); }}
                     className={[
                       "flex w-full items-center gap-[calc(16*var(--fpx))] rounded-[calc(6*var(--fpx))] px-[calc(16*var(--fpx))] py-[calc(13*var(--fpx))] text-left text-[length:calc(18*var(--fpx))] leading-[calc(28*var(--fpx))] text-white",
                       !effectiveMembersOnly
@@ -553,7 +600,7 @@ export function PublishView({
                   <button
                     type="button"
                     disabled={subscriptionAvailable === false}
-                    onClick={() => { setMembersOnly(true); setAccessOpen(false); }}
+                    onClick={() => { setPublishAs("subscribers"); setAccessOpen(false); }}
                     className={[
                       "flex w-full items-center gap-[calc(16*var(--fpx))] rounded-[calc(6*var(--fpx))] px-[calc(16*var(--fpx))] py-[calc(13*var(--fpx))] text-left text-[length:calc(18*var(--fpx))] leading-[calc(28*var(--fpx))] text-white",
                       subscriptionAvailable === false
@@ -572,6 +619,147 @@ export function PublishView({
           {subscriptionAvailable === false && (
             <p className="text-[length:calc(14*var(--fpx))] text-ink-60 mt-[calc(4*var(--fpx))]">
               {publishAccessCopy.subscribersUnavailable}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Publish as (NIC-1143): an editor publishing to a publication picks
+          Everyone / Only subscribers / Limited-edition NFT instead of Access. */}
+      {showPublishAs && (
+        <div className="flex flex-col gap-[calc(6*var(--fpx))]">
+          <label id="publish-as-label" className="text-label font-bold text-ink">
+            {publishAsCopy.label}
+          </label>
+          {(publishAsOpen || (!isMobile && nftChosen)) && (
+            <p
+              className={
+                isMobile
+                  ? "text-[length:calc(16*var(--fpx))] leading-[calc(24*var(--fpx))] font-medium text-ink-60"
+                  : "text-[length:calc(16*var(--fpx))] leading-[calc(24*var(--fpx))] text-ink-80"
+              }
+            >
+              {publishAsOptions.find((o) => o.value === effectivePublishAs)?.description}
+            </p>
+          )}
+          <div className="relative" ref={publishAsRef}>
+            <button
+              type="button"
+              role="combobox"
+              aria-haspopup="listbox"
+              aria-expanded={publishAsOpen}
+              aria-controls={publishAsListId}
+              aria-labelledby="publish-as-label"
+              onClick={() => setPublishAsOpen((o) => !o)}
+              className={[
+                "flex h-[calc(48*var(--fpx))] w-full items-center justify-between rounded-[calc(6*var(--fpx))] px-[calc(16*var(--fpx))] text-body text-ink-80",
+                publishAsOpen
+                  ? "border-2 border-brand-purple bg-brand-purple-5"
+                  : "border-2 border-ink-border-10 bg-ink-border-5",
+              ].join(" ")}
+            >
+              <span>{publishAsOptions.find((o) => o.value === effectivePublishAs)?.title}</span>
+              <IconChevronDown className="size-[calc(24*var(--fpx))] shrink-0 text-ink-80" />
+            </button>
+            {publishAsOpen && (
+              <ul
+                id={publishAsListId}
+                role="listbox"
+                className={[
+                  "absolute z-10 mt-[calc(8*var(--fpx))] flex flex-col rounded-[calc(8*var(--fpx))] border border-[#202023]/10 bg-white py-[calc(6*var(--fpx))] shadow-[0_calc(4*var(--fpx))_calc(16*var(--fpx))_rgba(32,32,35,0.12)]",
+                  isMobile
+                    ? "-left-[calc(8*var(--fpx))] w-[calc(361*var(--fpx))]"
+                    : "left-0 w-full",
+                ].join(" ")}
+              >
+                {publishAsOptions.map((o) => {
+                  const isSel = effectivePublishAs === o.value;
+                  const disabled = o.value === "subscribers" && subscriptionAvailable === false;
+                  return (
+                    <li key={o.value} role="option" aria-selected={isSel} aria-disabled={disabled}>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => { setPublishAs(o.value); setPublishAsOpen(false); }}
+                        className={[
+                          "flex w-full items-center gap-[calc(12*var(--fpx))] px-[calc(16*var(--fpx))] py-[calc(12*var(--fpx))] text-left",
+                          disabled ? "cursor-not-allowed opacity-50" : "",
+                          isSel ? "bg-brand-purple/6" : "",
+                        ].join(" ")}
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col gap-[calc(2*var(--fpx))]">
+                          <span
+                            className={[
+                              "text-[length:calc(16*var(--fpx))] leading-[calc(19*var(--fpx))]",
+                              isSel ? "font-medium text-brand-purple" : "text-ink",
+                            ].join(" ")}
+                          >
+                            {o.title}
+                          </span>
+                          <span className="text-[length:calc(14*var(--fpx))] leading-[calc(17*var(--fpx))] text-ink-60">
+                            {o.description}
+                          </span>
+                        </span>
+                        <span
+                          aria-hidden
+                          className={[
+                            "flex size-[calc(20*var(--fpx))] shrink-0 items-center justify-center rounded-full",
+                            isSel
+                              ? "bg-brand-purple text-white"
+                              : "border-[length:calc(1.5*var(--fpx))] border-[#202023]/20",
+                          ].join(" ")}
+                        >
+                          {isSel && (
+                            <svg viewBox="0 0 12 12" className="size-[calc(12*var(--fpx))]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M3 6.2l2 2 4-4.4" />
+                            </svg>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+          {subscriptionAvailable === false && (
+            <p className="text-[length:calc(14*var(--fpx))] text-ink-60 mt-[calc(4*var(--fpx))]">
+              {publishAccessCopy.subscribersUnavailable}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Premium setup: opens the limited-edition mint setup. */}
+      {nftChosen && (
+        <div className="flex flex-col gap-[calc(6*var(--fpx))]">
+          <label
+            id="premium-setup-label"
+            className={["text-label font-bold text-ink", nftNoCover ? "opacity-20" : ""].join(" ")}
+          >
+            {publishAsCopy.premiumSetupLabel}
+          </label>
+          <button
+            ref={premiumSetupRef}
+            type="button"
+            aria-haspopup="dialog"
+            aria-labelledby="premium-setup-label"
+            aria-disabled={nftNoCover || undefined}
+            disabled={selected.length < 1 || saving || nftNoCover}
+            onClick={openMint}
+            className={[
+              "flex h-[calc(48*var(--fpx))] w-full items-center justify-between rounded-[calc(6*var(--fpx))] border-2 border-ink-border-10 bg-ink-border-5 px-[calc(16*var(--fpx))] text-body text-ink-80",
+              nftNoCover ? "cursor-not-allowed" : "",
+            ].join(" ")}
+          >
+            <span className={nftNoCover ? "opacity-50" : ""}>{publishAsCopy.premiumSetupValue}</span>
+            <IconChevronDown
+              className={["size-[calc(24*var(--fpx))] shrink-0 text-ink-80", nftNoCover ? "opacity-30" : ""].join(" ")}
+            />
+          </button>
+          {nftNoCover && (
+            <p className="text-[length:calc(14*var(--fpx))] leading-[calc(17*var(--fpx))] text-ink-60">
+              {publishAsCopy.coverHint}
             </p>
           )}
         </div>
@@ -612,22 +800,8 @@ export function PublishView({
               </h1>
               {fields}
             </div>
-            {/* Footer - pinned below the scroll region. Mint (D-24, when
-                shown) renders full-width above the Back|Primary pair. */}
+            {/* Footer - pinned below the scroll region. */}
             <div className="flex flex-col gap-[calc(12*var(--fpx))] px-[calc(24*var(--fpx))] pb-[calc(24*var(--fpx))]">
-              {premiumEligible && !effectiveMembersOnly && (
-                <Button
-                  sx={{ ...secondaryButtonSx, width: "100%" }}
-                  disabled={selected.length < 1 || saving}
-                  onClick={() => {
-                    if (selected.length >= 1 && pubHandle !== null) {
-                      onMintPremium!(selected, pubHandle, category);
-                    }
-                  }}
-                >
-                  {cp.mintCta}
-                </Button>
-              )}
               <div className="flex w-full flex-wrap gap-x-[calc(15*var(--fpx))] gap-y-[calc(12*var(--fpx))]">
                 <Button
                   sx={{ ...secondaryButtonSx, flex: "1 0 auto", whiteSpace: "nowrap" }}
@@ -638,8 +812,8 @@ export function PublishView({
                 </Button>
                 <Button
                   sx={{ ...primaryButtonSx, flex: "1 0 auto", whiteSpace: "nowrap" }}
-                  disabled={selected.length < 1 || saving}
-                  onClick={confirm}
+                  disabled={selected.length < 1 || saving || nftNoCover}
+                  onClick={nftChosen ? openMint : confirm}
                 >
                   {primaryLabel}
                 </Button>
@@ -688,24 +862,10 @@ export function PublishView({
                 {c.backToArticle}
               </Button>
               <div className="flex flex-col gap-[calc(8*var(--fpx))] lg:flex-row lg:items-center">
-                {premiumEligible && !effectiveMembersOnly && (
-                  <Button
-                    ref={mintButtonRef}
-                    sx={{ ...secondaryButtonSx, width: { xs: "100%", lg: "auto" } }}
-                    disabled={selected.length < 1 || saving}
-                    onClick={() => {
-                      if (selected.length >= 1 && pubHandle !== null) {
-                        onMintPremium!(selected, pubHandle, category);
-                      }
-                    }}
-                  >
-                    {cp.mintCta}
-                  </Button>
-                )}
                 <Button
                   sx={{ ...primaryButtonSx, width: { xs: "100%", lg: "auto" } }}
-                  disabled={selected.length < 1 || saving}
-                  onClick={confirm}
+                  disabled={selected.length < 1 || saving || nftNoCover}
+                  onClick={nftChosen ? openMint : confirm}
                 >
                   {primaryLabel}
                 </Button>
