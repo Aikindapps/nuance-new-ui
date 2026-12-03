@@ -19,6 +19,7 @@ import {
   localDateISO,
   scheduleMsIfFuture,
 } from "../lib/publishSchedule";
+import { useModal } from "../../../services/modal";
 import { useIsMobileViewport } from "../../../lib/useIsMobileViewport";
 import { PREMIUM_MINT_VIEW_TITLE_ID } from "./PremiumMintView";
 import { PublishCategoryField } from "./PublishCategoryField";
@@ -110,6 +111,12 @@ export function PublishView({
   const [pubTime, setPubTime] = useState<string | null>(null);
   const [timeOpen, setTimeOpen] = useState(false);
   const mintShown = !isMobile && mintStep != null;
+  // On phone the limited-edition mint setup opens as a modal-service Dialog
+  // over this sheet. The Dialog has its own focus trap and Escape handling, so
+  // this sheet's trap and Escape cascade stand down while it is open; two
+  // enforcing traps fight and overflow the stack (NIC-1144).
+  const modal = useModal();
+  const coveredByModal = isMobile && modal.isOpen;
 
   const selectedPub = publications.find((p) => p.publicationName === pubHandle);
   const nftOffered =
@@ -183,8 +190,9 @@ export function PublishView({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        // The mint step handles its own Escape (= its Back).
-        if (mintShown) return;
+        // The mint step handles its own Escape (= its Back); so does the phone
+        // NFT sheet / any modal-service dialog on top of this sheet.
+        if (mintShown || coveredByModal) return;
         if (publishAsOpen) {
           setPublishAsOpen(false);
         } else if (accessOpen) {
@@ -202,7 +210,7 @@ export function PublishView({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, accessOpen, publishAsOpen, timeOpen, categoryOpen, onBack, mintShown]);
+  }, [open, accessOpen, publishAsOpen, timeOpen, categoryOpen, onBack, mintShown, coveredByModal]);
 
   // Swapping to the mint step starts it at the top of the page; coming
   // Back puts focus on "Premium setup" again (which also scrolls it
@@ -776,7 +784,7 @@ export function PublishView({
           aria-hidden
           onClick={onBack}
         />
-        <FocusTrap open>
+        <FocusTrap open disableEnforceFocus={coveredByModal}>
           <div
             role="dialog"
             aria-modal="true"
