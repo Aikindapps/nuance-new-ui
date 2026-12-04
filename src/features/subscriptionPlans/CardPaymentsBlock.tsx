@@ -58,7 +58,7 @@ function StatusRow({ connected }: { connected: boolean }) {
           {c.connected}
         </span>
       ) : (
-        <span className="font-normal text-ink/60">{c.setupIncomplete}</span>
+        <span className="font-medium text-ink/60">{c.setupIncomplete}</span>
       )}
     </div>
   );
@@ -108,7 +108,7 @@ export function CardPaymentsBlock({
         <div className="flex min-w-0 flex-col gap-[calc(4*var(--fpx))]">
           <p
             id="card-payments-label"
-            className="text-[length:calc(18*var(--fpx))] font-normal leading-[calc(28*var(--fpx))] text-ink"
+            className="text-[length:calc(18*var(--fpx))] font-medium leading-[calc(28*var(--fpx))] text-ink"
           >
             {c.cardSwitchLabel}
           </p>
@@ -217,7 +217,7 @@ export function UsdPriceRow({
         aria-describedby={invalid ? `${id}-error` : undefined}
         className={`h-[calc(48*var(--fpx))] w-[calc(80*var(--fpx))] rounded-[calc(6*var(--fpx))] border px-[calc(16*var(--fpx))] text-[length:calc(18*var(--fpx))] leading-[calc(28*var(--fpx))] text-ink outline-none placeholder:text-ink-60 focus:border-brand-purple ${tone}`}
       />
-      <span className="text-[length:calc(18*var(--fpx))] font-normal leading-[calc(28*var(--fpx))] text-ink/60">
+      <span className="text-[length:calc(18*var(--fpx))] font-medium leading-[calc(28*var(--fpx))] text-ink/60">
         {c.usdUnit}
       </span>
     </div>

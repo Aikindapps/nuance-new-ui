@@ -48,7 +48,7 @@ export function SubscriptionPlansSection({
       <div className="flex flex-col gap-[calc(4*var(--fpx))]">
         <p
           id="edit-section-subscription-plans"
-          className="text-[length:calc(18*var(--fpx))] font-normal leading-[calc(28*var(--fpx))] text-ink"
+          className="text-[length:calc(18*var(--fpx))] font-bold leading-[calc(28*var(--fpx))] text-ink"
         >
           {c.heading}
         </p>
