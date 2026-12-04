@@ -1549,4 +1549,33 @@ export const subscriptionPlansCopy = {
     "Couldn\u2019t load your subscription plans. Reload the page to try again.",
   switchAria: "Offer the {plan} plan",
   inputAria: "{plan} price in NUA",
+  // Card payments (NIC-618, D-627).
+  cardSwitchLabel: "Also accept card payments",
+  cardHelper:
+    "Let readers pay by credit or debit card, in US dollars. Payments go through Stripe, and your share is paid out to your own Stripe account.",
+  connect: "Connect with Stripe",
+  opening: "Opening Stripe\u2026",
+  openingHelper: "Opening Stripe in a new tab\u2026",
+  connectHelper:
+    "You finish setup on Stripe in a new tab. Card prices open up once Stripe has verified your account.",
+  connectError:
+    "Couldn\u2019t connect to Stripe. Check your connection and try again.",
+  tryAgain: "Try again",
+  stripeAccount: "Stripe account",
+  setupIncomplete: "Setup incomplete",
+  connected: "Connected",
+  setupBody:
+    "Stripe still needs a few details before you can take card payments. Card prices appear here once Stripe has verified your account.",
+  finishSetup: "Finish setup on Stripe",
+  setupToast: "Stripe setup isn\u2019t finished yet. You can pick it up anytime.",
+  cardLockedToast:
+    "Card payments can\u2019t be switched off yet. Switch a plan off to stop offering it.",
+  usdUnit: "USD",
+  walletOnly: "Wallet only",
+  usdError: "Minimum is $1.00",
+  usdInputAria: "{plan} price in US dollars",
+  disclaimer:
+    "Card prices are in US dollars, minimum $1.00 per plan. Nuance keeps a 10% platform fee on card payments. Lifetime can only be paid in NUA.",
+  usdSaveError:
+    "Couldn\u2019t save your card prices. Check your connection and try again.",
 } as const;

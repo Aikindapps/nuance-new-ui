@@ -24,6 +24,7 @@ export function SubscriptionPlansSection({
   belowHeader,
   belowGrid,
   secondPriceRow,
+  secondPriceError,
 }: {
   form: PlansForm | null;
   isLoading: boolean;
@@ -33,6 +34,7 @@ export function SubscriptionPlansSection({
   belowHeader?: ReactNode;
   belowGrid?: ReactNode;
   secondPriceRow?: (plan: PlanKey) => ReactNode;
+  secondPriceError?: (plan: PlanKey) => ReactNode;
 }) {
   return (
     <section
@@ -83,6 +85,7 @@ export function SubscriptionPlansSection({
               onToggle={() => onToggle(plan)}
               onNuaChange={(text) => onNuaChange(plan, text)}
               secondPriceRow={secondPriceRow?.(plan)}
+              secondPriceError={secondPriceError?.(plan)}
             />
           ))}
         </div>

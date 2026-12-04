@@ -2,13 +2,23 @@ import { useCallback, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useActors } from "../../contexts/useActors";
 import { useAuth } from "../../contexts/useAuth";
+import { subscriptionPlansCopy as c } from "../../constants/copy";
+import { createCardPrice } from "./cardSettingsServer";
 import {
   NUA_INPUT_RE,
   PLAN_ORDER,
+  USD_INPUT_RE,
+  USD_INTERVAL,
+  USD_PLANS,
+  centsFromUsdText,
   formFromDetails,
   nuaInvalid,
+  planInputId,
+  planUsdInputId,
   plansDirty,
   toUpdateModel,
+  usdDirty,
+  usdInvalid,
   type PlanKey,
   type PlansForm,
 } from "./planForm";
@@ -17,7 +27,9 @@ import {
 const NO_RECORD = "No subscription record found.";
 
 // The writer's own subscription plans on /profile/edit (NIC-1147). Saved by
-// the page's Save button through save().
+// the page's Save button through save(). The USD (card) part counts only
+// while card prices are shown (switch on + Stripe connected), which only the
+// card-payments hook knows, so isDirty / hasErrors / save take `usdActive`.
 export function useWriterSubscriptionPlans() {
   const actors = useActors();
   const { principal } = useAuth();
@@ -47,9 +59,37 @@ export function useWriterSubscriptionPlans() {
     setBaseline(seed);
   }
 
-  const isDirty = form !== null && baseline !== null && plansDirty(form, baseline);
-  const hasErrors =
-    form !== null && PLAN_ORDER.some((plan) => nuaInvalid(form[plan]));
+  // A plan with a stored card price cannot have it emptied (D-627).
+  const usdInvalidFor = useCallback(
+    (plan: PlanKey): boolean =>
+      form !== null &&
+      baseline !== null &&
+      usdInvalid(form[plan], baseline[plan].usd !== ""),
+    [form, baseline],
+  );
+
+  const isDirty = (usdActive: boolean): boolean =>
+    form !== null &&
+    baseline !== null &&
+    (plansDirty(form, baseline) ||
+      (usdActive && USD_PLANS.some((p) => usdDirty(form[p], baseline[p]))));
+
+  const hasErrors = (usdActive: boolean): boolean =>
+    form !== null &&
+    (PLAN_ORDER.some((plan) => nuaInvalid(form[plan])) ||
+      (usdActive && USD_PLANS.some((p) => usdInvalidFor(p))));
+
+  // DOM id of the first invalid input in plan order (NUA before USD).
+  const firstInvalidInputId = (usdActive: boolean): string | null => {
+    if (form === null) return null;
+    for (const plan of PLAN_ORDER) {
+      if (nuaInvalid(form[plan])) return planInputId(plan);
+      if (usdActive && USD_PLANS.includes(plan) && usdInvalidFor(plan)) {
+        return planUsdInputId(plan);
+      }
+    }
+    return null;
+  };
 
   const togglePlan = useCallback((plan: PlanKey) => {
     setForm((f) => (f ? { ...f, [plan]: { ...f[plan], on: !f[plan].on } } : f));
@@ -60,25 +100,70 @@ export function useWriterSubscriptionPlans() {
     setForm((f) => (f ? { ...f, [plan]: { ...f[plan], nua: text } } : f));
   }, []);
 
-  const save = useCallback(async () => {
-    if (form === null || !isDirty) return;
+  const setUsdText = useCallback((plan: PlanKey, text: string) => {
+    if (!USD_INPUT_RE.test(text)) return;
+    setForm((f) => (f ? { ...f, [plan]: { ...f[plan], usd: text } } : f));
+  }, []);
+
+  const refetchDetails = useCallback(
+    () =>
+      queryClient.invalidateQueries({
+        queryKey: ["writer-subscription-plans", principalText],
+      }),
+    [queryClient, principalText],
+  );
+
+  const save = async (usdActive: boolean) => {
+    if (form === null || baseline === null || principalText === null) return;
     const saved = form;
-    const res = await actors.updateSubscriptionDetails(toUpdateModel(saved));
-    if (res.__kind__ === "err") throw new Error(res.err);
-    setBaseline(saved);
-    await queryClient.invalidateQueries({
-      queryKey: ["writer-subscription-plans", principalText],
-    });
-  }, [actors, form, isDirty, queryClient, principalText]);
+    let changed = false;
+    if (plansDirty(saved, baseline)) {
+      const res = await actors.updateSubscriptionDetails(toUpdateModel(saved));
+      if (res.__kind__ === "err") throw new Error(res.err);
+      // Only the NUA part moves: the USD baselines move per price below.
+      setBaseline((b) => {
+        if (!b) return b;
+        const next = { ...b };
+        for (const plan of PLAN_ORDER) {
+          next[plan] = { ...b[plan], on: saved[plan].on, nua: saved[plan].nua };
+        }
+        return next;
+      });
+      changed = true;
+    }
+    if (usdActive) {
+      for (const plan of USD_PLANS) {
+        if (!usdDirty(saved[plan], baseline[plan])) continue;
+        const res = await createCardPrice({
+          authorize: actors.authorizeForProxy,
+          writerId: principalText,
+          interval: USD_INTERVAL[plan],
+          usdAmountCents: String(centsFromUsdText(saved[plan].usd)),
+        });
+        if (res.kind === "error") throw new Error(c.usdSaveError);
+        // So a retry never creates the same Stripe price twice.
+        setBaseline((b) =>
+          b ? { ...b, [plan]: { ...b[plan], usd: saved[plan].usd } } : b,
+        );
+        changed = true;
+      }
+    }
+    if (changed) await refetchDetails();
+  };
 
   return {
     form,
+    details: query.data,
     isLoading: query.isLoading,
     loadError: query.isError,
     isDirty,
     hasErrors,
+    firstInvalidInputId,
+    usdInvalidFor,
     togglePlan,
     setNuaText,
+    setUsdText,
+    refetchDetails,
     save,
   };
 }

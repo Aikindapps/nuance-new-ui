@@ -41,7 +41,13 @@ import {
 } from "../constants/copy";
 import { SubscriptionPlansSection } from "../features/subscriptionPlans/SubscriptionPlansSection";
 import { useWriterSubscriptionPlans } from "../features/subscriptionPlans/useWriterSubscriptionPlans";
-import { PLAN_ORDER, nuaInvalid, planInputId } from "../features/subscriptionPlans/planForm";
+import { useCardPayments } from "../features/subscriptionPlans/useCardPayments";
+import {
+  CardDisclaimer,
+  CardPaymentsBlock,
+  UsdPriceError,
+  UsdPriceRow,
+} from "../features/subscriptionPlans/CardPaymentsBlock";
 import { useModal } from "../services/modal";
 import { useToast } from "../services/toast";
 import {
@@ -410,6 +416,7 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const plans = useWriterSubscriptionPlans();
+  const card = useCardPayments(plans.details, plans.refetchDetails);
 
   const initialHandle = user.handle;
 
@@ -462,7 +469,7 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
     JSON.stringify(social) !== JSON.stringify(seedSocial);
 
   // Save is enabled by either part (profile fields, subscription plans).
-  const isDirty = profileDirty || plans.isDirty;
+  const isDirty = profileDirty || plans.isDirty(card.usdActive);
 
   // -- Avatar file select handler -------------------------------------------
 
@@ -499,9 +506,9 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
   const handleSave = useCallback(async () => {
     if (bio.length > BIO_MAX) return;
     // An invalid plan sends nothing: focus the first invalid price input.
-    if (plans.form && plans.hasErrors) {
-      const bad = PLAN_ORDER.find((p) => nuaInvalid(plans.form![p]));
-      if (bad) document.getElementById(planInputId(bad))?.focus();
+    if (plans.hasErrors(card.usdActive)) {
+      const bad = plans.firstInvalidInputId(card.usdActive);
+      if (bad) document.getElementById(bad)?.focus();
       return;
     }
     setSaving(true);
@@ -524,9 +531,9 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
         if (detailsRes.__kind__ === "err") throw new Error(detailsRes.err);
         await queryClient.invalidateQueries({ queryKey: ["my-profile"] });
       }
-      // Step (b): the subscription plans, only when their part is dirty
-      // (save() is a no-op otherwise).
-      await plans.save();
+      // Step (b): the subscription plans (NUA, then each changed card price);
+      // save() sends only what is dirty.
+      await plans.save(card.usdActive);
       toast.show("Profile saved", "success");
       navigate("/profile");
     } catch (err) {
@@ -538,6 +545,7 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
     }
   }, [
     plans,
+    card.usdActive,
     profileDirty,
     bio,
     seedBio,
@@ -894,6 +902,25 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
         loadError={plans.loadError}
         onToggle={plans.togglePlan}
         onNuaChange={plans.setNuaText}
+        belowHeader={plans.loadError ? undefined : <CardPaymentsBlock card={card} />}
+        secondPriceRow={
+          card.usdActive && plans.form
+            ? (plan) => (
+                <UsdPriceRow
+                  plan={plan}
+                  state={plans.form![plan]}
+                  invalid={plans.usdInvalidFor(plan)}
+                  onChange={(text) => plans.setUsdText(plan, text)}
+                />
+              )
+            : undefined
+        }
+        secondPriceError={
+          card.usdActive
+            ? (plan) => (plans.usdInvalidFor(plan) ? <UsdPriceError plan={plan} /> : null)
+            : undefined
+        }
+        belowGrid={card.usdActive ? <CardDisclaimer /> : undefined}
       />
 
       {/* -- Divider -- */}

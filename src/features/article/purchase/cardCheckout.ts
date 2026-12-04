@@ -86,7 +86,7 @@ type CheckoutArgs = {
   fetchImpl?: typeof fetch;
 };
 
-function newNonce(): string {
+export function newNonce(): string {
   return `${crypto.randomUUID()}-${Date.now()}`;
 }
 

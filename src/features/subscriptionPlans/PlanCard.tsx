@@ -5,7 +5,8 @@ import { nuaInvalid, planInputId, type PlanKey, type PlanFormState } from "./pla
 const PURPLE = "#5405D4";
 
 // One plan: label, NUA price, plan switch. `secondPriceRow` is an optional
-// row under the NUA row (task 2 adds the USD one there).
+// row under the NUA row (the USD one, D-627); `secondPriceError` is its error
+// line, which sits below the NUA error line when both show.
 export function PlanCard({
   plan,
   label,
@@ -13,6 +14,7 @@ export function PlanCard({
   onToggle,
   onNuaChange,
   secondPriceRow,
+  secondPriceError,
 }: {
   plan: PlanKey;
   label: string;
@@ -20,6 +22,7 @@ export function PlanCard({
   onToggle: () => void;
   onNuaChange: (text: string) => void;
   secondPriceRow?: ReactNode;
+  secondPriceError?: ReactNode;
 }) {
   const inputId = planInputId(plan);
   const errorId = `${inputId}-error`;
@@ -70,6 +73,7 @@ export function PlanCard({
           {c.errorMin}
         </p>
       )}
+      {secondPriceError}
       {/* Pinned to the bottom so the switches line up across a grid row.
           The button is a 24x24 hit area; the negative margin keeps the 24x16
           visual where the spec puts it. */}
