@@ -73,6 +73,10 @@ import {
   type CategoryInUse,
 } from "../lib/categoryDropWarning";
 
+// Subscription plans heading on this page: 22/32 Bold, -0.44 tracking, Black/100 (Figma 3404:15335), same size/weight as Categories
+const planHeadingClass =
+  "text-[length:calc(22*var(--fpx))] font-bold leading-[calc(32*var(--fpx))] tracking-[calc(-0.44*var(--fpx))] text-ink";
+
 // 5 MB pre-check enforced client-side BEFORE calling useImageUpload.
 // The shared useImageUpload hook has its own 10 MB cap (for article images);
 // that cap is intentionally left at 10 MB.
@@ -1367,6 +1371,7 @@ export function PublicationDetailsForm({ handle, canisterId, publication }: Prop
         {/* Subscription plans (NIC-1149 -- Figma 3404:15335) */}
         <div className="w-full pt-[calc(24*var(--fpx))] lg:w-[calc(824*var(--fpx))] lg:max-w-none lg:pt-[calc(40*var(--fpx))]">
           <SubscriptionPlansSection
+            headingClassName={planHeadingClass}
             intro={publicationPlansCopy.intro}
             loadErrorText={publicationPlansCopy.loadError}
             form={plans.form}

@@ -11,6 +11,10 @@ const PLAN_LABEL: Record<PlanKey, string> = {
   lifetime: c.planLifetime,
 };
 
+// Edit profile: 18/28 Bold (NIC-1147/NIC-1150)
+const WRITER_HEADING_CLASS =
+  "text-[length:calc(18*var(--fpx))] font-bold leading-[calc(28*var(--fpx))] text-ink";
+
 // The "Subscription plans" section (NIC-1147). Props come from
 // useWriterSubscriptionPlans so the publication page can reuse it later.
 // `belowHeader` and `belowGrid` are slots for the card-payment blocks that
@@ -27,6 +31,7 @@ export function SubscriptionPlansSection({
   secondPriceError,
   intro = c.intro,
   loadErrorText = c.loadError,
+  headingClassName = WRITER_HEADING_CLASS,
 }: {
   form: PlansForm | null;
   isLoading: boolean;
@@ -39,6 +44,7 @@ export function SubscriptionPlansSection({
   secondPriceError?: (plan: PlanKey) => ReactNode;
   intro?: string;
   loadErrorText?: string;
+  headingClassName?: string;
 }) {
   return (
     <section
@@ -48,7 +54,7 @@ export function SubscriptionPlansSection({
       <div className="flex flex-col gap-[calc(4*var(--fpx))]">
         <p
           id="edit-section-subscription-plans"
-          className="text-[length:calc(18*var(--fpx))] font-bold leading-[calc(28*var(--fpx))] text-ink"
+          className={headingClassName}
         >
           {c.heading}
         </p>

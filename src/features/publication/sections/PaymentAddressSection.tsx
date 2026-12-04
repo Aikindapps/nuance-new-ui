@@ -37,7 +37,7 @@ export function PaymentAddressSection({
       <div className="flex flex-col gap-[calc(8*var(--fpx))]">
         <p
           id="pub-payment-address-heading"
-          className="text-[length:calc(22*var(--fpx))] font-normal leading-[calc(32*var(--fpx))] text-ink/80 lg:w-[calc(824*var(--fpx))] lg:max-w-none"
+          className="text-[length:calc(22*var(--fpx))] font-bold leading-[calc(32*var(--fpx))] tracking-[calc(-0.44*var(--fpx))] text-ink/80 lg:w-[calc(824*var(--fpx))] lg:max-w-none"
         >
           {c.paymentHeading}
         </p>
@@ -46,11 +46,11 @@ export function PaymentAddressSection({
       <div className="flex flex-col gap-[calc(6*var(--fpx))]">
         <label
           htmlFor="pub-payment-address"
-          className="text-[length:calc(16*var(--fpx))] font-normal leading-[calc(24*var(--fpx))] text-ink"
+          className="text-[length:calc(16*var(--fpx))] font-bold leading-[calc(24*var(--fpx))] text-ink"
         >
           {c.paymentFieldLabel}
         </label>
-        <p className="text-[length:calc(16*var(--fpx))] leading-[calc(24*var(--fpx))] text-ink/80">
+        <p className="text-[length:calc(16*var(--fpx))] font-medium leading-[calc(24*var(--fpx))] text-ink/80">
           {c.paymentHelper}
         </p>
         <input
