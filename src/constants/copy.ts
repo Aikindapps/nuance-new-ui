@@ -1533,3 +1533,20 @@ export const subscribeCardCopy = {
   button: "Subscribe now!",
   ariaLabel: "Subscribe",
 } as const;
+
+// NIC-1147: the writer's own "Subscription plans" section on /profile/edit.
+export const subscriptionPlansCopy = {
+  heading: "Subscription plans",
+  intro:
+    "Choose which plans readers can buy and set a price for each. Readers pay in NUA from their Nuance wallet. Switch a plan off to stop offering it.",
+  planWeek: "Week",
+  planMonth: "Month",
+  planYear: "Year",
+  planLifetime: "Lifetime",
+  unit: "NUA",
+  errorMin: "Minimum is 1 NUA",
+  loadError:
+    "Couldn\u2019t load your subscription plans. Reload the page to try again.",
+  switchAria: "Offer the {plan} plan",
+  inputAria: "{plan} price in NUA",
+} as const;

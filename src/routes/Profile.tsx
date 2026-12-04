@@ -39,6 +39,9 @@ import {
   verifyProfileCopy,
   imageUploadCopy,
 } from "../constants/copy";
+import { SubscriptionPlansSection } from "../features/subscriptionPlans/SubscriptionPlansSection";
+import { useWriterSubscriptionPlans } from "../features/subscriptionPlans/useWriterSubscriptionPlans";
+import { PLAN_ORDER, nuaInvalid, planInputId } from "../features/subscriptionPlans/planForm";
 import { useModal } from "../services/modal";
 import { useToast } from "../services/toast";
 import {
@@ -406,6 +409,7 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
   const navigate = useNavigate();
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const plans = useWriterSubscriptionPlans();
 
   const initialHandle = user.handle;
 
@@ -450,12 +454,15 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
 
   // -- Dirty tracking -------------------------------------------------------
 
-  const isDirty =
+  const profileDirty =
     displayName !== seedDisplayName ||
     bio !== seedBio ||
     avatarUrl !== seedAvatar ||
     website !== seedWebsite ||
     JSON.stringify(social) !== JSON.stringify(seedSocial);
+
+  // Save is enabled by either part (profile fields, subscription plans).
+  const isDirty = profileDirty || plans.isDirty;
 
   // -- Avatar file select handler -------------------------------------------
 
@@ -491,23 +498,35 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
 
   const handleSave = useCallback(async () => {
     if (bio.length > BIO_MAX) return;
+    // An invalid plan sends nothing: focus the first invalid price input.
+    if (plans.form && plans.hasErrors) {
+      const bad = PLAN_ORDER.find((p) => nuaInvalid(plans.form![p]));
+      if (bad) document.getElementById(planInputId(bad))?.focus();
+      return;
+    }
     setSaving(true);
     setSaveError(null);
     try {
-      const socialChannelsUrls = buildSocialChannelsUrls(social, otherLinks);
-      // An untouched Bio field sends the stored bio back exactly as it was, so
-      // a save that only changed another field never flattens a legacy
-      // multi-line bio.
-      const bioToSave = bio === seedBio ? user.bio : bio;
-      const detailsRes = await updateUserDetails(
-        bioToSave,
-        avatarUrl,
-        displayName,
-        website,
-        socialChannelsUrls,
-      );
-      if (detailsRes.__kind__ === "err") throw new Error(detailsRes.err);
-      await queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      // Step (a): the profile, only when its part is dirty.
+      if (profileDirty) {
+        const socialChannelsUrls = buildSocialChannelsUrls(social, otherLinks);
+        // An untouched Bio field sends the stored bio back exactly as it was, so
+        // a save that only changed another field never flattens a legacy
+        // multi-line bio.
+        const bioToSave = bio === seedBio ? user.bio : bio;
+        const detailsRes = await updateUserDetails(
+          bioToSave,
+          avatarUrl,
+          displayName,
+          website,
+          socialChannelsUrls,
+        );
+        if (detailsRes.__kind__ === "err") throw new Error(detailsRes.err);
+        await queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      }
+      // Step (b): the subscription plans, only when their part is dirty
+      // (save() is a no-op otherwise).
+      await plans.save();
       toast.show("Profile saved", "success");
       navigate("/profile");
     } catch (err) {
@@ -518,6 +537,8 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
       setSaving(false);
     }
   }, [
+    plans,
+    profileDirty,
     bio,
     seedBio,
     user.bio,
@@ -862,6 +883,18 @@ function ProfileEditInner({ user }: ProfileEditInnerProps) {
           </div>
         </div>
       </section>
+
+      {/* -- Divider -- */}
+      <div className={dividerClass} aria-hidden="true" />
+
+      {/* -- Subscription plans -- */}
+      <SubscriptionPlansSection
+        form={plans.form}
+        isLoading={plans.isLoading}
+        loadError={plans.loadError}
+        onToggle={plans.togglePlan}
+        onNuaChange={plans.setNuaText}
+      />
 
       {/* -- Divider -- */}
       <div className={dividerClass} aria-hidden="true" />

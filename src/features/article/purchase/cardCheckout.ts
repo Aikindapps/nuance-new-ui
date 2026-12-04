@@ -37,11 +37,19 @@ const CARD_INTERVALS = [
 // The card plans a reader can buy, in display order. Empty unless the
 // publication's or writer's Stripe account is active (charges + transfers
 // enabled). The first entry per interval wins (updateStripePriceTier upserts,
-// so there is only ever one).
+// so there is only ever one). On the writer and publication settings a plan
+// switched off means "not offered at all", and the app cannot delete a stored
+// card price, so a card price counts only next to a wallet price (NIC-618, D-627/D-628).
 export function cardTiers(details: WriterSubscriptionDetails | null): CardTier[] {
   if (!details || !details.stripeIsActive) return [];
+  const walletFee = {
+    [SubscriptionTimeInterval.Weekly]: details.weeklyFee,
+    [SubscriptionTimeInterval.Monthly]: details.monthlyFee,
+    [SubscriptionTimeInterval.Annually]: details.annuallyFee,
+  } as const;
   const tiers: CardTier[] = [];
   for (const interval of CARD_INTERVALS) {
+    if (!walletFee[interval]) continue;
     const hit = details.stripePricing.find(
       ([i, priceId, cents]) => i === interval && priceId !== "" && cents !== "",
     );
