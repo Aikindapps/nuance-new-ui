@@ -25,6 +25,8 @@ export function SubscriptionPlansSection({
   belowGrid,
   secondPriceRow,
   secondPriceError,
+  intro = c.intro,
+  loadErrorText = c.loadError,
 }: {
   form: PlansForm | null;
   isLoading: boolean;
@@ -35,6 +37,8 @@ export function SubscriptionPlansSection({
   belowGrid?: ReactNode;
   secondPriceRow?: (plan: PlanKey) => ReactNode;
   secondPriceError?: (plan: PlanKey) => ReactNode;
+  intro?: string;
+  loadErrorText?: string;
 }) {
   return (
     <section
@@ -49,13 +53,13 @@ export function SubscriptionPlansSection({
           {c.heading}
         </p>
         <p className="text-[length:calc(16*var(--fpx))] font-normal leading-[calc(24*var(--fpx))] text-ink/60">
-          {c.intro}
+          {intro}
         </p>
       </div>
       {belowHeader}
       {loadError ? (
         <p role="alert" className="text-[length:calc(16*var(--fpx))] leading-[calc(24*var(--fpx))] text-ink">
-          {c.loadError}
+          {loadErrorText}
         </p>
       ) : isLoading || form === null ? (
         <div

@@ -586,41 +586,6 @@ export const publicationCopy = {
 };
 
 // Manage Articles screen (NIC-40) — access-control spine + 6.1 body (NIC-63).
-export const manageSubscriptionsCopy = {
-  metaTitleSuffix: "— Nuance",
-  title: "Subscription prices",
-  notAuthorizedHeading: "Access restricted",
-  notAuthorizedBody:
-    "You need to be an editor of this publication to manage its subscription prices.",
-  errorHeading: "Something went wrong",
-  errorBody:
-    "We couldn't verify your access to this publication. Please try again.",
-  loadErrorHeading: "Couldn't load subscription prices",
-  loadErrorBody:
-    "We couldn't load this publication's subscription details. Please try again.",
-  intro:
-    "Set the price of each plan in NUA. Turn a plan off to stop offering it.",
-  planWeekly: "Week",
-  planMonthly: "Month",
-  planAnnually: "Year",
-  planLifetime: "Lifetime",
-  amountLabel: "Price",
-  unit: "NUA",
-  paymentHeading: "Payment address",
-  paymentSectionHelp: "The wallet principal that receives this publication's share of subscription revenue.",
-  paymentFieldLabel: "Receiving principal",
-  paymentPlaceholder: "Enter the principal that receives payments",
-  paymentHelperDefault: "Must be a valid ICP principal ID.",
-  paymentHelperRequired: "Required. Enter a valid ICP principal ID.",
-  paymentSplitHelp: "Nuance retains a 10% platform fee. The remainder is split between this address and the writer, per the split set at publication setup.",
-  errorPaymentInvalid: "Enter a valid principal ID.",
-  errorAmount: "Enter a price greater than 0.",
-  saveLabel: "Save",
-  saving: "Saving\u2026",
-  saveSuccess: "Subscription prices saved.",
-  saveError: "Couldn't save subscription prices. Please try again.",
-};
-
 export const manageArticlesCopy = {
   metaTitleSuffix: "— Nuance",
   title: "Articles",
@@ -1578,4 +1543,30 @@ export const subscriptionPlansCopy = {
     "Card prices are in US dollars, minimum $1.00 per plan. Nuance keeps a 10% platform fee on card payments. Lifetime can only be paid in NUA.",
   usdSaveError:
     "Couldn\u2019t save your card prices. Check your connection and try again.",
+} as const;
+
+// Publication settings -> Subscription plans + Payment address (NIC-1149).
+// Every other card string is shared from subscriptionPlansCopy.
+export const publicationPlansCopy = {
+  intro:
+    "Choose which plans readers can buy to read every article in this publication, and set a price for each. Readers pay in NUA from their Nuance wallet. Switch a plan off to stop offering it.",
+  cardHelper:
+    "Let readers pay by credit or debit card, in US dollars. Payments go through Stripe, and the publication's share is paid out to the publication's own Stripe account.",
+  connectHelper:
+    "You finish setup on Stripe in a new tab. Card prices open up once Stripe has verified the publication's Stripe account.",
+  setupBody:
+    "Stripe still needs a few details before the publication can take card payments. Card prices appear here once Stripe has verified the publication's Stripe account.",
+  loadError:
+    "Couldn\u2019t load this publication\u2019s subscription plans. Reload the page to try again.",
+  usdSaveError:
+    "Couldn\u2019t save the card prices. Check your connection and try again.",
+  paymentHeading: "Payment address",
+  paymentSectionHelp:
+    "The wallet principal that receives this publication's share of subscription revenue.",
+  paymentFieldLabel: "Receiving principal",
+  paymentHelper: "Must be a valid ICP principal ID.",
+  paymentPlaceholder: "Enter the principal that receives payments",
+  paymentError: "Enter a valid principal ID.",
+  paymentSplitHelp:
+    "Nuance retains a 10% platform fee. The remainder is split between this address and the writer, per the split set at publication setup.",
 } as const;

@@ -389,6 +389,10 @@ export function ActorsProvider({ children }: { children: ReactNode }) {
         const actor = createSubscriptionActor(await agentPromise);
         return actor.authorizeForProxy(nonce);
       },
+      authorizeForProxyAsEditor: async (publicationCanisterId, nonce) => {
+        const actor = createSubscriptionActor(await agentPromise);
+        return actor.authorizeForProxyAsEditor(publicationCanisterId, nonce);
+      },
       isReaderSubscriber: async (writerPrincipalId, readerPrincipalId) => {
         const actor = createSubscriptionActor(await agentPromise);
         return actor.isReaderSubscriber(writerPrincipalId, readerPrincipalId);

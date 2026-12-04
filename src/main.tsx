@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider, Outlet, Navigate } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, Outlet, Navigate, useParams } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@mui/material/styles";
 import "./index.css";
@@ -15,7 +15,6 @@ import { WriterProfile } from "./routes/WriterProfile";
 import { PublicationHome } from "./routes/PublicationHome";
 import { ManageArticles } from "./routes/ManageArticles";
 import { PublicationPerformance } from "./routes/PublicationPerformance";
-import { ManageSubscriptions } from "./routes/ManageSubscriptions";
 import { ManageSubscribers } from "./routes/ManageSubscribers";
 import { PublicationSettings } from "./routes/PublicationSettings";
 import { PublicationMembers } from "./routes/PublicationMembers";
@@ -56,6 +55,15 @@ const Wallet = lazy(() => import("./routes/Wallet"));
 // Activity hub (NIC-358) — lazy; the account section only loads on /activity/*.
 // eslint-disable-next-line react-refresh/only-export-components
 const Activity = lazy(() => import("./routes/Activity"));
+
+// NIC-1149: the old unlinked subscription-prices page moved into the
+// publication settings.
+// eslint-disable-next-line react-refresh/only-export-components
+function SubscriptionsRedirect() {
+  const { handle: raw = "" } = useParams<{ handle: string }>();
+  const handle = raw.replace(/^@/, "").toLowerCase();
+  return <Navigate to={`/publication/${handle}/manage/settings`} replace />;
+}
 
 // Root layout route — hosts the app-wide overlays (modal service, toasts) and
 // the onboarding controller INSIDE the router so modal content rendered by the
@@ -184,7 +192,7 @@ const appRoutes = [
   { path: "/:handle", element: <WriterProfile /> },
   { path: "/publication/:handle/manage/articles", element: <ManageArticles /> },
   { path: "/publication/:handle/manage/performance", element: <PublicationPerformance /> },
-  { path: "/publication/:handle/manage/subscriptions", element: <ManageSubscriptions /> },
+  { path: "/publication/:handle/manage/subscriptions", element: <SubscriptionsRedirect /> },
   { path: "/publication/:handle/manage/subscribers", element: <ManageSubscribers /> },
   { path: "/publication/:handle/manage/settings", element: <PublicationSettings /> },
   { path: "/publication/:handle/manage/members", element: <PublicationMembers /> },

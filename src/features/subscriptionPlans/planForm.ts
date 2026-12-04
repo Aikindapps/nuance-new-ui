@@ -1,3 +1,4 @@
+import type { Principal } from "@icp-sdk/core/principal";
 import { SubscriptionTimeInterval } from "../../candid/Subscription/Subscription";
 import type {
   UpdateSubscriptionDetailsModel,
@@ -151,9 +152,13 @@ export function plansDirty(form: PlansForm, baseline: PlansForm): boolean {
   });
 }
 
-// publicationInformation is omitted on purpose: for the writer's own plans
-// the canister uses the caller, and the payment receiver is the writer.
-export function toUpdateModel(form: PlansForm): UpdateSubscriptionDetailsModel {
+// publicationInformation is omitted for the writer's own plans: the canister
+// uses the caller, and the payment receiver is the writer. A publication MUST
+// pass [receiver, canisterId], or the canister saves the editor's own plans.
+export function toUpdateModel(
+  form: PlansForm,
+  publicationInformation?: [Principal, string],
+): UpdateSubscriptionDetailsModel {
   const fee = (plan: PlanKey): bigint | undefined =>
     form[plan].on ? e8sFromNuaText(form[plan].nua) : undefined;
   return {
@@ -161,5 +166,6 @@ export function toUpdateModel(form: PlansForm): UpdateSubscriptionDetailsModel {
     monthlyFee: fee("monthly"),
     annuallyFee: fee("annually"),
     lifeTimeFee: fee("lifetime"),
+    ...(publicationInformation ? { publicationInformation } : {}),
   };
 }

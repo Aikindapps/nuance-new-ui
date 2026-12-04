@@ -19,11 +19,23 @@ export type StripeStage = "notConnected" | "opening" | "error" | "setup" | "conn
 export function useCardPayments(
   details: WriterSubscriptionDetails | null | undefined,
   refetchDetails: () => unknown,
+  // A publication's card settings (NIC-1149); absent = the writer's own.
+  owner?: {
+    payeeId: string;
+    authorize: (nonce: string) => Promise<void>;
+    returnPath: string;
+  },
 ) {
   const actors = useActors();
   const { principal } = useAuth();
   const toast = useToast();
-  const principalText = principal ? principal.toText() : null;
+  const principalText = owner
+    ? owner.payeeId
+    : principal
+      ? principal.toText()
+      : null;
+  const authorize = owner ? owner.authorize : actors.authorizeForProxy;
+  const returnPath = owner ? owner.returnPath : "/profile/edit";
 
   // The switch is ON when a Stripe account exists. Nothing the app can call
   // stops card payments, so from then on it is locked ON (D-629, NIC-624).
@@ -57,7 +69,7 @@ export function useCardPayments(
     if (!principalText) return;
     lastCheckRef.current = Date.now();
     const res = await fetchAccountStatus({
-      authorize: actors.authorizeForProxy,
+      authorize,
       writerId: principalText,
     });
     if (res.kind === "ok") {
@@ -66,7 +78,7 @@ export function useCardPayments(
       if (res.active && !storedActiveRef.current) void refetchDetails();
     }
     setStatusSettled(true);
-  }, [actors, principalText, refetchDetails]);
+  }, [authorize, principalText, refetchDetails]);
 
   useEffect(() => {
     if (!hasAccount || !principalText || checkedRef.current) return;
@@ -129,9 +141,9 @@ export function useCardPayments(
     void (async () => {
       const res = principalText
         ? await createOnboardLink({
-            authorize: actors.authorizeForProxy,
+            authorize,
             writerId: principalText,
-            returnUrl: window.location.origin + "/profile/edit",
+            returnUrl: window.location.origin + returnPath,
           })
         : ({ kind: "error", message: "not signed in" } as const);
       busyRef.current = false;

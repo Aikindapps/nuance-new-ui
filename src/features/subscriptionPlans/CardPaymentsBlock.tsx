@@ -1,4 +1,7 @@
-import { subscriptionPlansCopy as c } from "../../constants/copy";
+import {
+  publicationPlansCopy,
+  subscriptionPlansCopy as c,
+} from "../../constants/copy";
 import {
   USD_PLANS,
   planUsdInputId,
@@ -62,8 +65,15 @@ function StatusRow({ connected }: { connected: boolean }) {
 }
 
 // The card switch row and the Stripe block (belowHeader slot of the section).
-export function CardPaymentsBlock({ card }: { card: Card }) {
+export function CardPaymentsBlock({
+  card,
+  variant = "writer",
+}: {
+  card: Card;
+  variant?: "writer" | "publication";
+}) {
   const { switchOn, stage } = card;
+  const t = variant === "publication" ? { ...c, ...publicationPlansCopy } : c;
   return (
     <>
       <div className="flex flex-row items-start gap-[calc(16*var(--fpx))]">
@@ -102,7 +112,7 @@ export function CardPaymentsBlock({ card }: { card: Card }) {
           >
             {c.cardSwitchLabel}
           </p>
-          <p className={`${BODY} font-normal text-ink/60`}>{c.cardHelper}</p>
+          <p className={`${BODY} font-normal text-ink/60`}>{t.cardHelper}</p>
         </div>
       </div>
 
@@ -111,7 +121,7 @@ export function CardPaymentsBlock({ card }: { card: Card }) {
           {stage === "notConnected" && (
             <>
               <StripeButton label={c.connect} disabled={false} onClick={card.connect} />
-              <p className={`mt-[calc(8*var(--fpx))] ${BODY} text-ink/60`}>{c.connectHelper}</p>
+              <p className={`mt-[calc(8*var(--fpx))] ${BODY} text-ink/60`}>{t.connectHelper}</p>
             </>
           )}
           {stage === "opening" && (
@@ -128,13 +138,13 @@ export function CardPaymentsBlock({ card }: { card: Card }) {
               <div className="mt-[calc(8*var(--fpx))] flex flex-col">
                 <StripeButton label={c.tryAgain} disabled={false} onClick={card.connect} />
               </div>
-              <p className={`mt-[calc(8*var(--fpx))] ${BODY} text-ink/60`}>{c.connectHelper}</p>
+              <p className={`mt-[calc(8*var(--fpx))] ${BODY} text-ink/60`}>{t.connectHelper}</p>
             </>
           )}
           {stage === "setup" && (
             <>
               <StatusRow connected={false} />
-              <p className={`mt-[calc(24*var(--fpx))] ${BODY} text-ink/80`}>{c.setupBody}</p>
+              <p className={`mt-[calc(24*var(--fpx))] ${BODY} text-ink/80`}>{t.setupBody}</p>
               {card.connectFailed && (
                 <p
                   role="alert"

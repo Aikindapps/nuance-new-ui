@@ -391,6 +391,12 @@ export type ActorsValue = {
   // canister under the caller's principal; the card-payment server checks and
   // consumes it (valid 2 minutes).
   authorizeForProxy: (nonce: string) => Promise<void>;
+  // Same, for a publication's card settings: the caller must be an editor of
+  // the publication canister (NIC-1149).
+  authorizeForProxyAsEditor: (
+    publicationCanisterId: string,
+    nonce: string,
+  ) => Promise<SubVoidResult>;
   // Card payments (NIC-622): is the reader an active subscriber of this
   // publication or writer right now? The same check the card-payment server
   // makes before it refuses a checkout (409).

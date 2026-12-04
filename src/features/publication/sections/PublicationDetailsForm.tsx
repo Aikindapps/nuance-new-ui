@@ -39,8 +39,19 @@ import { Avatar } from "../../../components/ui/Avatar";
 import { useImageUpload } from "../../write/hooks/useImageUpload";
 import {
   publicationSettingsCopy as copy,
+  publicationPlansCopy,
   imageUploadCopy,
 } from "../../../constants/copy";
+import { SubscriptionPlansSection } from "../../subscriptionPlans/SubscriptionPlansSection";
+import {
+  CardPaymentsBlock,
+  CardDisclaimer,
+  UsdPriceError,
+  UsdPriceRow,
+} from "../../subscriptionPlans/CardPaymentsBlock";
+import { usePublicationSubscriptionPlans } from "../../subscriptionPlans/usePublicationSubscriptionPlans";
+import { useCardPayments } from "../../subscriptionPlans/useCardPayments";
+import { PaymentAddressSection } from "./PaymentAddressSection";
 import { PrimaryColorPicker } from "./PrimaryColorPicker";
 import { IllustrationNoImages } from "../../../components/ui/icons/IllustrationNoImages";
 import { IconImage } from "../../../components/ui/icons/IconImage";
@@ -381,7 +392,15 @@ export function PublicationDetailsForm({ handle, canisterId, publication }: Prop
       buttonCopy: seedCta.buttonCopy,
     });
 
-  const isDirty = detailsDirty || stylingDirty || ctaDirty;
+  // Subscription plans + payment address (NIC-1149).
+  const plans = usePublicationSubscriptionPlans(canisterId);
+  const card = useCardPayments(plans.details, plans.refetchDetails, {
+    payeeId: canisterId,
+    authorize: plans.authorize,
+    returnPath: `/publication/${handle}/manage/settings`,
+  });
+  const isDirty =
+    detailsDirty || stylingDirty || ctaDirty || plans.isDirty(card.usdActive);
 
   const anyImageUploading = headerImageUploading || avatarUploading;
 
@@ -600,6 +619,8 @@ export function PublicationDetailsForm({ handle, canisterId, publication }: Prop
         if (res3.__kind__ === "err") throw new Error(res3.err);
       }
 
+      await plans.save(card.usdActive);
+
       await queryClient.invalidateQueries({ queryKey: ["publication-settings", handle] });
       toast.show(copy.toastSaved, "success");
     } catch (err) {
@@ -635,6 +656,8 @@ export function PublicationDetailsForm({ handle, canisterId, publication }: Prop
     stylingDirty,
     ctaDirty,
     effectiveCta,
+    plans,
+    card.usdActive,
     updatePublicationDetails,
     updatePublicationStyling,
     updatePublicationCta,
@@ -666,6 +689,12 @@ export function PublicationDetailsForm({ handle, canisterId, publication }: Prop
       return;
     }
     if (categoriesHaveError) {
+      return;
+    }
+    if (plans.hasErrors(card.usdActive)) {
+      setShowErrors(true);
+      const id = plans.firstInvalidInputId(card.usdActive) ?? "pub-payment-address";
+      document.getElementById(id)?.focus();
       return;
     }
     const dropped = droppedCategories(
@@ -719,6 +748,8 @@ export function PublicationDetailsForm({ handle, canisterId, publication }: Prop
   }, [
     hasFieldErrors,
     categoriesHaveError,
+    plans,
+    card.usdActive,
     publication.categories,
     categoryRows,
     performSave,
@@ -1333,8 +1364,56 @@ export function PublicationDetailsForm({ handle, canisterId, publication }: Prop
           disabled={saving}
         />
 
+        {/* Subscription plans (NIC-1149 -- Figma 3404:15335) */}
+        <div className="w-full pt-[calc(24*var(--fpx))] lg:w-[calc(824*var(--fpx))] lg:max-w-none lg:pt-[calc(40*var(--fpx))]">
+          <SubscriptionPlansSection
+            intro={publicationPlansCopy.intro}
+            loadErrorText={publicationPlansCopy.loadError}
+            form={plans.form}
+            isLoading={plans.isLoading}
+            loadError={plans.loadError}
+            onToggle={plans.togglePlan}
+            onNuaChange={plans.setNuaText}
+            belowHeader={
+              plans.loadError ? undefined : (
+                <CardPaymentsBlock card={card} variant="publication" />
+              )
+            }
+            secondPriceRow={
+              card.usdActive && plans.form
+                ? (plan) => (
+                    <UsdPriceRow
+                      plan={plan}
+                      state={plans.form![plan]}
+                      invalid={plans.usdInvalidFor(plan)}
+                      onChange={(text) => plans.setUsdText(plan, text)}
+                    />
+                  )
+                : undefined
+            }
+            secondPriceError={
+              card.usdActive
+                ? (plan) => (plans.usdInvalidFor(plan) ? <UsdPriceError plan={plan} /> : null)
+                : undefined
+            }
+            belowGrid={card.usdActive ? <CardDisclaimer /> : undefined}
+          />
+        </div>
+
+        {/* Payment address (Figma 1081:7119) */}
+        {plans.form !== null && !plans.loadError && (
+          <div className="pt-[calc(24*var(--fpx))] lg:pt-[calc(40*var(--fpx))]">
+            <PaymentAddressSection
+              value={plans.receiver}
+              onChange={plans.setReceiver}
+              invalid={showErrors && plans.receiverInvalid}
+              disabled={saving}
+            />
+          </div>
+        )}
+
         {/* (g) Save row — Figma 1:42309 */}
-        <div className="flex flex-row items-center gap-[calc(12*var(--fpx))]">
+        <div className="flex flex-col items-stretch gap-[calc(12*var(--fpx))] pt-[calc(24*var(--fpx))] lg:flex-row lg:items-center lg:pt-[calc(40*var(--fpx))]">
           <button
             type="button"
             disabled={saving || anyImageUploading || (!isDirty && !saving)}
