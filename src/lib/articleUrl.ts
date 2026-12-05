@@ -1,10 +1,11 @@
 // Article URL scheme — load-bearing for SEO (decision #32).
 //
-// Production nuance.xyz is fronted by a standalone crawler proxy that, for
-// known search-engine / link-preview bots, server-renders article HTML by
-// parsing the postId and bucket canister ID straight out of the URL path.
-// The new frontend MUST keep emitting this exact shape or the proxy fails its
-// parse and crawlers silently get the empty JS shell.
+// nuance.xyz is fronted by a Cloudflare Worker (worker/, docs/cloudflare-worker.md)
+// that, for listed AI tools and link-preview fetchers, builds a readable
+// article page live from the canisters by parsing the postId and bucket
+// canister ID straight out of the URL path. The frontend MUST keep emitting
+// this exact shape or the Worker fails its parse and those fetchers silently
+// get the empty JS shell.
 //
 // Canonical shape (vendor `buildPostUrl`, PostBucket/main.mo):
 //   /{handle}/{postId}-{bucketCanisterId}/{slugified-title}
@@ -16,7 +17,7 @@
 
 // Slug generation. Mirrors the vendor `U.textToUrlSegment`: lowercase, keep
 // alphanumerics, collapse every other run to a single "-", trim ends. The
-// slug is decorative — the proxy ignores segment 3 — so exact byte-fidelity
+// slug is decorative — the Worker ignores segment 3 — so exact byte-fidelity
 // with the Motoko is not required, only a stable, readable segment.
 export function slugifyTitle(title: string): string {
   return title

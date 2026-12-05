@@ -1092,7 +1092,12 @@ Sub-decisions:
 
 **Date:** 2026-05-19
 
-**Status:** Active
+**Status:** Superseded (2026-12-05, D-639) — the standalone proxy is replaced by a Cloudflare Worker in front of nuance.xyz, written in this repo (`worker/`, runbook `docs/cloudflare-worker.md`).
+
+- Crawler copies are now served by that Worker: listed AI tools and link-preview fetchers (see `worker/src/bots.ts`) get a plain readable HTML page for a public article, writer or publication, built live from the canisters; every other request, Google's crawlers included, passes straight through to the app.
+- The URL-scheme obligation is unchanged: articles stay `/{handle}/{postId}-{bucketCanisterId}/{slug}`, because the Worker reads the post and bucket ids from the path (`src/lib/articleUrl.ts`).
+- The article head tags and JSON-LD come from the same builders the app uses (`src/lib/seo/pageHead.ts`), so the app and the copies cannot drift apart.
+- The text below is the original decision, kept as written.
 
 **Decision:** Search-engine and link-preview SEO for Nuance articles is **not** the responsibility of this React SPA and will not be solved inside it. Production nuance.xyz is fronted by a standalone Node.js reverse proxy (`aikindapps-Nuance/proxy/`) that sniffs the request User-Agent: known crawlers (Googlebot, Bingbot, Twitterbot, `facebookexternalhit`, LinkedInBot, Slackbot, WhatsApp, Applebot, …) are served server-rendered HTML built live from the canisters — full `<title>`/meta/OG plus the article body inlined — while human traffic is transparently proxied through to the SPA. The new frontend has exactly **two obligations** to keep that pipeline working: (1) **emit the article URL exactly** as `/{handle}/{postId}-{bucketCanisterId}/{slug}` — the proxy recovers `postId` and `bucketCanisterId` by splitting URL segment 2 on its first `-`; (2) keep shipping the build to the same `nuance_assets` asset canister so the proxy's passthrough target stays valid. No prerender/SSR/SSG layer is added to this project — consistent with decision #5 deferring the production rendering-mode question to the DAO handoff.
 

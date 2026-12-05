@@ -1,0 +1,11 @@
+name = "nuance-readable-pages"
+main = "../dist-worker/nuance-worker.js"
+compatibility_date = "2025-11-01"
+no_bundle = true
+workers_dev = true
+
+# No routes on purpose: switching the Worker on for nuance.xyz is an explicit
+# dashboard step (docs/cloudflare-worker.md).
+
+[vars]
+ORIGIN = "https://exwqn-uaaaa-aaaaf-qaeaa-cai.icp0.io"

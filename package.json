@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "snapshot": "node scripts/snapshot.mjs",
     "check:snapshot": "node scripts/snapshot/check.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:worker": "vite build --config worker/vite.config.ts",
+    "check:worker": "node --test worker/test/*.test.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

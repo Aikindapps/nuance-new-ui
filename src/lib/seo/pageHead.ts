@@ -1,5 +1,8 @@
 import { buildArticleUrl } from "../articleUrl";
-import { extractExcerpt } from "../../features/article/lib/articleSeo";
+import {
+  extractExcerpt,
+  formatIsoDate,
+} from "../../features/article/lib/articleSeo";
 import { categoryPath } from "../../features/publication/lib/categories";
 import {
   exploreCopy,
@@ -151,6 +154,115 @@ export function articleTags(post: ArticleTagsInput): PageTags {
     image: post.headerImage?.trim() ?? "",
     imageKind: "header",
   });
+}
+
+// What the article's extra head tags need beyond articleTags' input.
+export type ArticleSeoInput = ArticleTagsInput & {
+  creatorHandle: string;
+  publishedDate: string;
+  created: string;
+  modified: string;
+};
+
+type NamedUser = { handle?: string; displayName?: string } | null;
+
+const NUANCE_LOGO = `${SITE_ORIGIN}/og-image.png`;
+
+function articleDates(post: ArticleSeoInput) {
+  const published =
+    formatIsoDate(post.publishedDate) || formatIsoDate(post.created);
+  const modifiedRaw = formatIsoDate(post.modified);
+  const modified = modifiedRaw && modifiedRaw !== published ? modifiedRaw : "";
+  return { published, modified };
+}
+
+// JSON-LD Article schema, serialized for a <script type="application/ld+json">
+// block. Optional fields are omitted when empty so the emitted JSON stays clean
+// (Google's Rich Results test flags empty values as warnings). `<` is escaped
+// to \u003c so user-controlled string fields (article title, description) can't
+// break out of the <script> tag: `</script>` inside raw-text-tokenized script
+// content would otherwise terminate the JSON-LD block and let following HTML
+// execute. Standard JSON-LD-in-HTML defense; see PR #7 review B1.
+export function articleJsonLd(
+  post: ArticleSeoInput,
+  tags: PageTags,
+  author: NamedUser,
+  publication: NamedUser,
+): string {
+  const title = post.title || "Article";
+  const authorHandle = (post.creatorHandle || post.handle).toLowerCase();
+  const authorUrl = `${SITE_ORIGIN}/${authorHandle}`;
+  const { published, modified } = articleDates(post);
+
+  const jsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description: tags.description,
+    image: tags.ogImage,
+    mainEntityOfPage: { "@type": "WebPage", "@id": tags.canonical },
+    author: {
+      "@type": "Person",
+      name: author?.displayName || authorHandle,
+      url: authorUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_ORIGIN,
+      logo: { "@type": "ImageObject", url: NUANCE_LOGO },
+    },
+  };
+  if (published) jsonLd.datePublished = published;
+  if (modified) jsonLd.dateModified = modified;
+  if (publication?.displayName) {
+    jsonLd.publisher = {
+      "@type": "Organization",
+      name: publication.displayName,
+      url: `${SITE_ORIGIN}/publication/${(publication.handle || "").toLowerCase()}`,
+    };
+  }
+  return JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+}
+
+// The article-only <meta property=...> tags, in emitted order: author,
+// published_time, modified_time, then one article:tag per tag.
+export function articleExtraMeta(
+  post: ArticleSeoInput,
+  author: NamedUser,
+  tagNames: ReadonlyArray<{ tagId: string; tagName: string }>,
+): Array<{ property: string; content: string; key: string }> {
+  const authorHandle = (post.creatorHandle || post.handle).toLowerCase();
+  const { published, modified } = articleDates(post);
+  const metas = [
+    {
+      property: "article:author",
+      content: author?.displayName || authorHandle,
+      key: "article:author",
+    },
+  ];
+  if (published) {
+    metas.push({
+      property: "article:published_time",
+      content: published,
+      key: "article:published_time",
+    });
+  }
+  if (modified) {
+    metas.push({
+      property: "article:modified_time",
+      content: modified,
+      key: "article:modified_time",
+    });
+  }
+  for (const tag of tagNames) {
+    metas.push({
+      property: "article:tag",
+      content: tag.tagName,
+      key: `article:tag:${tag.tagId}`,
+    });
+  }
+  return metas;
 }
 
 export function writerTags(
