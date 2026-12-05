@@ -4,6 +4,8 @@ import { PageShell, CenteredMessage } from "../components/ui/CenteredMessage";
 import { ExploreWriterCard } from "../features/explore/sections/ExploreWriterCard";
 import { useAllWriters } from "../features/explore/hooks/useAllWriters";
 import { exploreCopy } from "../constants/copy";
+import { PageHead } from "../lib/seo/PageHead";
+import { exploreWritersTags } from "../lib/seo/pageHead";
 
 // NIC-292 — /explore/writers
 // Lists ALL writers from the full handle registry (publications excluded).
@@ -44,7 +46,7 @@ export function ExploreWriters() {
 
   return (
     <PageShell>
-      <title>{`${title} ${exploreCopy.metaTitleSuffix}`}</title>
+      <PageHead tags={exploreWritersTags()} />
       <main>
         <div className="mx-auto max-w-[calc(1312*var(--fpx))] px-4 md:px-8 lg:px-14">
           <h1 className="mt-8 text-center text-[length:calc(36*var(--fpx))] font-bold text-ink md:mt-10 lg:mt-12">

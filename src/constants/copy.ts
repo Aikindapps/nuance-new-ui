@@ -558,6 +558,9 @@ export const writerProfileCopy = {
   followingLabel: "following",
   followButtonLabel: "Follow author",
   feedLabel: "Articles by this writer",
+  // {name} -> the writer's display name or @handle
+  metaDescriptionFallback:
+    "Read articles by {name} on Nuance, the on-chain blogging platform.",
   // {handle} → the writer's @handle
   emptyFeed: "@{handle} hasn't published anything yet.",
   notFoundHeading: "Writer not found",
@@ -574,6 +577,11 @@ export const publicationCopy = {
   articlesLabel: "articles",
   followButtonLabel: "Follow publication",
   feedLabel: "Articles from this publication",
+  // {name} -> the publication's display name
+  metaDescriptionFallback:
+    "Read {name} on Nuance, the on-chain blogging platform.",
+  // {category} -> the category label, {name} -> the publication's display name
+  categoryMetaDescription: "{category} articles from {name} on Nuance.",
   // {name} → the publication's display name
   emptyFeed: "{name} hasn't published anything yet.",
   // NIC-537 category tabs. {category} -> the category as the editor saved it.
@@ -737,7 +745,14 @@ export const tipModalCopy = {
 export const exploreCopy = {
   metaTitleSuffix: "— Nuance",
   publicationsTitle: "All publications",
+  publicationsMetaDescription:
+    "Browse every publication on Nuance, the on-chain blogging platform.",
   writersTitle: "All writers",
+  writersMetaDescription:
+    "Discover writers on Nuance, the on-chain blogging platform.",
+  // {tag} -> the topic as written in the URL
+  topicMetaDescription:
+    "Articles about {tag} on Nuance, the on-chain blogging platform.",
   followPublicationLabel: "Follow publication",
   followersLabel: "followers",
   loadMore: "Show more",
@@ -753,6 +768,8 @@ export const exploreCopy = {
   writersEmptyBody: "There aren't any writers yet.",
   backHomeLabel: "Back to home",
   topicsTitle: "Explore all topics",
+  topicsMetaDescription:
+    "Browse every topic on Nuance, the on-chain blogging platform.",
   topicsLoadMore: "Show more topics",
   topicsEmptyHeading: "No topics yet",
   topicsEmptyBody: "Topics appear here as writers tag their articles. Check back soon, or explore the latest articles.",

@@ -4,6 +4,8 @@ import { PageShell, CenteredMessage } from "../components/ui/CenteredMessage";
 import { ExplorePublicationRow } from "../features/explore/sections/ExplorePublicationRow";
 import { useAllPublications } from "../features/explore/hooks/useAllPublications";
 import { exploreCopy } from "../constants/copy";
+import { PageHead } from "../lib/seo/PageHead";
+import { explorePublicationsTags } from "../lib/seo/pageHead";
 
 // NIC-43 / NIC-291 — /explore/publications
 // Paginated list of ALL publications, sourced from the full publication registry
@@ -45,7 +47,7 @@ export function ExplorePublications() {
 
   return (
     <PageShell>
-      <title>{`${title} ${exploreCopy.metaTitleSuffix}`}</title>
+      <PageHead tags={explorePublicationsTags()} />
       <main>
         <div className="mx-auto max-w-[calc(1312*var(--fpx))] px-4 md:px-8 lg:px-14">
           <h1 className="mt-8 text-center text-[length:calc(36*var(--fpx))] font-bold text-ink md:mt-10 lg:mt-12">

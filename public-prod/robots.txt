@@ -1,0 +1,18 @@
+# Production only: public pages are open to every crawler; signed-in pages are not.
+User-agent: *
+Disallow: /write$
+Disallow: /write/
+Disallow: /my-articles$
+Disallow: /my-articles/
+Disallow: /notifications$
+Disallow: /wallet$
+Disallow: /profile$
+Disallow: /profile/
+Disallow: /activity$
+Disallow: /activity/
+Disallow: /following$
+Disallow: /following/
+Disallow: /callback$
+Disallow: /publication/*/manage/
+
+Sitemap: https://nuance.xyz/sitemap.xml

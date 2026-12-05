@@ -16,6 +16,8 @@ import { PopularWriters } from "../features/home/sections/PopularWriters";
 import { PopularPublications } from "../features/home/sections/PopularPublications";
 import { useArticles } from "../features/home/hooks/useArticles";
 import { useInView } from "../lib/useInView";
+import { PageHead } from "../lib/seo/PageHead";
+import { homeTags } from "../lib/seo/pageHead";
 import { homeMetadata, homeStatus } from "../constants/copy";
 import { splitFeaturedRows } from "../features/home/sections/featuredRows";
 
@@ -45,11 +47,11 @@ export function HomeLoggedOut({ variant }: { variant: Variant }) {
 
   return (
     <>
-      <title>{meta.title}</title>
-      <meta name="description" content={meta.description} />
-      <meta property="og:title" content={meta.title} />
-      <meta property="og:description" content={meta.description} />
-      <meta property="og:type" content="website" />
+      {variant === "following" ? (
+        <title>{meta.title}</title>
+      ) : (
+        <PageHead tags={homeTags(variant)} />
+      )}
 
       <main className="min-h-screen">
         <h1 className="sr-only">{meta.h1}</h1>

@@ -1,22 +1,24 @@
 import type { PostBucketType__1 } from "../../../candid/PostBucket/PostBucket";
 import type { UserListItem } from "../../../candid/User/User";
 import type { PostKeyProperties } from "../../../candid/PostCore/PostCore";
-import { buildArticleUrl } from "../../../lib/articleUrl";
-import { extractExcerpt, formatIsoDate } from "../lib/articleSeo";
+import { PageHead } from "../../../lib/seo/PageHead";
+import {
+  SITE_NAME,
+  SITE_ORIGIN,
+  articleTags,
+} from "../../../lib/seo/pageHead";
+import { formatIsoDate } from "../lib/articleSeo";
 
-// Dynamic article SEO — Phase 10 of PR #7. React 19 hoists <title>, <meta>,
-// <link>, and <script> placed in component JSX into <head>, dedupes by
-// name/property/rel, and replaces them on prop change. This component
-// renders nothing visible — just side-effect tags.
+// Dynamic article SEO. The common tag set (title, description, canonical,
+// Open Graph, Twitter card) comes from the shared article builder in
+// lib/seo/pageHead and is rendered by PageHead; this component adds the
+// article-only extras (article:* meta and JSON-LD). React 19 hoists the tags
+// into <head>; the static defaults in index.html are removed on start.
 //
-// Targets JS-capable consumers: modern Googlebot, social-media unfurlers
-// (Slackbot, Twitterbot, facebookexternalhit, LinkedInBot), and human
-// readers viewing source. Traditional crawlers are served by the
-// production crawler proxy per decision #32 — this is the *complementary*
-// SEO surface, not a duplicate.
+// Targets JS-capable consumers: modern Googlebot and link-preview unfurlers
+// that run JavaScript. There is no crawler proxy in front of nuance.xyz;
+// readers that do not run JavaScript get the prerendered pages (NIC-1161).
 
-const SITE_ORIGIN = "https://nuance.xyz";
-const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 const NUANCE_LOGO = `${SITE_ORIGIN}/og-image.png`;
 
 type Props = {
@@ -28,31 +30,18 @@ type Props = {
 
 export function ArticleHead({ post, author, publication, meta }: Props) {
   const title = post.title || "Article";
-  const fullTitle = `${title} — Nuance`;
-
-  const description =
-    post.subtitle?.trim() || extractExcerpt(post.content) || "Read this article on Nuance.";
+  const tags = articleTags(post);
+  const { description, canonical: url, ogImage: image } = tags;
 
   const authorHandle = (post.creatorHandle || post.handle).toLowerCase();
   const authorName = author?.displayName || authorHandle;
   const authorUrl = `${SITE_ORIGIN}/${authorHandle}`;
 
-  const url =
-    SITE_ORIGIN +
-    buildArticleUrl({
-      handle: post.handle,
-      postId: post.postId,
-      bucketCanisterId: post.bucketCanisterId,
-      title,
-    });
-
-  const image = post.headerImage?.trim() || DEFAULT_OG_IMAGE;
-
   const published = formatIsoDate(post.publishedDate) || formatIsoDate(post.created);
   const modifiedRaw = formatIsoDate(post.modified);
   const modified = modifiedRaw && modifiedRaw !== published ? modifiedRaw : "";
 
-  const tags = meta?.tags ?? [];
+  const tagNames = meta?.tags ?? [];
 
   // JSON-LD Article schema. Optional fields are omitted when empty so the
   // emitted JSON stays clean (Google's Rich Results test flags empty values
@@ -71,7 +60,7 @@ export function ArticleHead({ post, author, publication, meta }: Props) {
     },
     publisher: {
       "@type": "Organization",
-      name: "Nuance",
+      name: SITE_NAME,
       url: SITE_ORIGIN,
       logo: { "@type": "ImageObject", url: NUANCE_LOGO },
     },
@@ -82,35 +71,18 @@ export function ArticleHead({ post, author, publication, meta }: Props) {
     jsonLd.publisher = {
       "@type": "Organization",
       name: publication.displayName,
-      url: `${SITE_ORIGIN}/${(publication.handle || "").toLowerCase()}`,
+      url: `${SITE_ORIGIN}/publication/${(publication.handle || "").toLowerCase()}`,
     };
   }
 
   return (
-    <>
-      <title>{fullTitle}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
-
-      {/* Open Graph */}
-      <meta property="og:type" content="article" />
-      <meta property="og:site_name" content="Nuance" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={image} />
+    <PageHead tags={tags}>
       <meta property="article:author" content={authorName} />
       {published && <meta property="article:published_time" content={published} />}
       {modified && <meta property="article:modified_time" content={modified} />}
-      {tags.map((tag) => (
+      {tagNames.map((tag) => (
         <meta key={tag.tagId} property="article:tag" content={tag.tagName} />
       ))}
-
-      {/* Twitter card */}
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
 
       {/* JSON-LD Article schema. Escape `<` to `<` so user-controlled
           string fields (article title, description) can't break out of the
@@ -123,6 +95,6 @@ export function ArticleHead({ post, author, publication, meta }: Props) {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-    </>
+    </PageHead>
   );
 }

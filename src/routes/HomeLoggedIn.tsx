@@ -14,6 +14,8 @@ import {
 import { HomePublicationsView } from "../features/home/sections/HomePublicationsView";
 import { HomeWritersView } from "../features/home/sections/HomeWritersView";
 import { heroCopy, homeMetadata } from "../constants/copy";
+import { PageHead } from "../lib/seo/PageHead";
+import { homeTags } from "../lib/seo/pageHead";
 
 export type HomeLoggedInTab = "popular" | "following" | "new";
 
@@ -32,11 +34,11 @@ export function HomeLoggedIn({ tab }: { tab: HomeLoggedInTab }) {
 
   return (
     <>
-      <title>{meta.title}</title>
-      <meta name="description" content={meta.description} />
-      <meta property="og:title" content={meta.title} />
-      <meta property="og:description" content={meta.description} />
-      <meta property="og:type" content="website" />
+      {tab === "following" ? (
+        <title>{meta.title}</title>
+      ) : (
+        <PageHead tags={homeTags(tab)} />
+      )}
 
       <main className="min-h-screen bg-white">
         <h1 className="sr-only">{meta.h1}</h1>

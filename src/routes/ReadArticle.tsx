@@ -18,6 +18,7 @@ import { CommentsSection } from "../features/article/sections/CommentsSection";
 import { ActionBar } from "../features/article/sections/ActionBar";
 import { ArticleRail } from "../features/article/sections/ArticleRail";
 import { RelatedArticlesFoldout } from "../features/article/sections/RelatedArticlesFoldout";
+import { NoIndex } from "../lib/seo/PageHead";
 import { ArticleHead } from "../features/article/sections/ArticleHead";
 import { ArticleLoadingShell } from "../features/article/sections/ArticleLoadingShell";
 import { useMoreArticles } from "../features/article/hooks/useMoreArticles";
@@ -72,9 +73,18 @@ function ArticleShell({ children }: { children: ReactNode }) {
   );
 }
 
-function Centered({ heading, body }: { heading: string; body: string }) {
+function Centered({
+  heading,
+  body,
+  noindex = false,
+}: {
+  heading: string;
+  body: string;
+  noindex?: boolean;
+}) {
   return (
     <ArticleShell>
+      {noindex && <NoIndex />}
       <main className={`${CONTAINER} px-6 py-24 text-center`}>
         <h1 className="text-title-md font-bold text-ink">{heading}</h1>
         <p className="text-body mt-2 text-ink-80">{body}</p>
@@ -174,6 +184,7 @@ export function ReadArticle() {
       <Centered
         heading="Article not found"
         body="That article link looks malformed."
+        noindex
       />
     );
   }
@@ -196,6 +207,7 @@ export function ReadArticle() {
       <Centered
         heading="Article not found"
         body="This article does not exist or is no longer available."
+        noindex
       />
     );
   }

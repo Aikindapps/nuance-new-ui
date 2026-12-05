@@ -14,6 +14,8 @@ import { usePublicationPosts } from "../features/publication/hooks/usePublicatio
 import { usePublicationCta } from "../features/publication/hooks/usePublicationCta";
 import { CenteredMessage, PageShell } from "../components/ui/CenteredMessage";
 import { publicationCopy } from "../constants/copy";
+import { NoIndex, PageHead } from "../lib/seo/PageHead";
+import { publicationTags } from "../lib/seo/pageHead";
 import { useIsMobileViewport } from "../lib/useIsMobileViewport";
 import { SubscribeCard } from "../features/subscribe/SubscribeCard";
 import {
@@ -124,10 +126,13 @@ function PublicationHomeInner({
   // Not found — canister returned err.
   if (!publication.isLoading && publication.data === null) {
     return (
-      <CenteredMessage
-        heading={publicationCopy.notFoundHeading}
-        body={publicationCopy.notFoundBody}
-      />
+      <>
+        <NoIndex />
+        <CenteredMessage
+          heading={publicationCopy.notFoundHeading}
+          body={publicationCopy.notFoundBody}
+        />
+      </>
     );
   }
 
@@ -165,11 +170,17 @@ function PublicationHomeInner({
 
   return (
     <PageShell>
-      <title>
-        {pub
-          ? `${pub.displayName || handle} ${publicationCopy.metaTitleSuffix}`
-          : "Nuance"}
-      </title>
+      {pub && (
+        <PageHead
+          tags={publicationTags(
+            handle,
+            pub.displayName,
+            pub.bio,
+            pub.avatar,
+            activeTab ?? undefined,
+          )}
+        />
+      )}
       <main>
         {/* ── 1. Banner / cover ── */}
         <div className="w-full bg-brand-purple">

@@ -4,6 +4,8 @@ import { ArticleFeed } from "../features/home/sections/ArticleFeed";
 import { useTopicPosts } from "../features/explore/hooks/useTopicPosts";
 import { TopicFollowButton } from "../features/explore/sections/TopicFollowButton";
 import { exploreCopy } from "../constants/copy";
+import { PageHead } from "../lib/seo/PageHead";
+import { topicTags } from "../lib/seo/pageHead";
 
 // NIC-43 — /explore/topic/:tag
 // Displays a feed of articles tagged with the given topic.
@@ -39,7 +41,7 @@ function ExploreTopicContent({ tag }: { tag: string }) {
 
   return (
     <PageShell>
-      <title>{`${tag} ${exploreCopy.metaTitleSuffix}`}</title>
+      <PageHead tags={topicTags(tag)} />
       <main>
         <div className="mx-auto max-w-[calc(1312*var(--fpx))] px-4 md:px-8 lg:px-14">
           {/* Hero */}

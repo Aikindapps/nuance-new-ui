@@ -1,6 +1,13 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider, Outlet, Navigate, useParams } from "react-router-dom";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Outlet,
+  Navigate,
+  useMatches,
+  useParams,
+} from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@mui/material/styles";
 import "./index.css";
@@ -27,6 +34,9 @@ import { NotFound } from "./routes/NotFound";
 import { Profile, ProfileEdit } from "./routes/Profile";
 import { DecideIdCallback } from "./routes/DecideIdCallback";
 import { ArticleLoadingShell } from "./features/article/sections/ArticleLoadingShell";
+import { NoIndex } from "./lib/seo/PageHead";
+import { STATIC_HEAD_ATTR } from "./lib/seo/pageHead";
+import { oldAddressRoutes } from "./routes/oldAddresses";
 
 // Article route ships as its own chunk — DOMPurify + Crimson Text + every
 // article section adds ~30 kB that has no business in the home bundle.
@@ -73,6 +83,10 @@ function SubscriptionsRedirect() {
 // is no global error boundary). All routes render through <Outlet />.
 // eslint-disable-next-line react-refresh/only-export-components
 function RootLayout() {
+  // Routes that carry handle { noindex: true } stay out of search results.
+  const noindex = useMatches().some(
+    (m) => (m.handle as { noindex?: boolean } | undefined)?.noindex,
+  );
   return (
     <ModalProvider>
       <ToastProvider>
@@ -80,19 +94,25 @@ function RootLayout() {
             register/topics modals when an authed user has no profile.
             Renders nothing. */}
         <OnboardingGate />
+        {noindex && <NoIndex />}
         <Outlet />
       </ToastProvider>
     </ModalProvider>
   );
 }
 
+// Signed-in, utility and not-found routes (NIC-1160): kept out of search
+// results by RootLayout via the route handle.
+const noindexHandle = { noindex: true };
+
 const appRoutes = [
   { path: "/", element: <Home tab="popular" /> },
-  { path: "/following", element: <Home tab="following" /> },
-  { path: "/following/manage", element: <Navigate to="/activity/following" replace /> },
+  { path: "/following", handle: noindexHandle, element: <Home tab="following" /> },
+  { path: "/following/manage", handle: noindexHandle, element: <Navigate to="/activity/following" replace /> },
   { path: "/new", element: <Home tab="new" /> },
   {
     path: "/write",
+    handle: noindexHandle,
     element: (
       <Suspense fallback={<ArticleLoadingShell />}>
         <WriteArticle />
@@ -101,6 +121,7 @@ const appRoutes = [
   },
   {
     path: "/write/:postIdAndBucket",
+    handle: noindexHandle,
     element: (
       <Suspense fallback={<ArticleLoadingShell />}>
         <WriteArticle />
@@ -109,6 +130,7 @@ const appRoutes = [
   },
   {
     path: "/my-articles",
+    handle: noindexHandle,
     element: (
       <Suspense fallback={<ArticleLoadingShell />}>
         <MyArticles />
@@ -117,6 +139,7 @@ const appRoutes = [
   },
   {
     path: "/my-articles/keys/:postId",
+    handle: noindexHandle,
     element: (
       <Suspense fallback={<ArticleLoadingShell />}>
         <MyArticleKeys />
@@ -125,6 +148,7 @@ const appRoutes = [
   },
   {
     path: "/notifications",
+    handle: noindexHandle,
     element: (
       <Suspense fallback={<ArticleLoadingShell />}>
         <NotificationsPage />
@@ -133,6 +157,7 @@ const appRoutes = [
   },
   {
     path: "/wallet",
+    handle: noindexHandle,
     element: (
       <Suspense fallback={<ArticleLoadingShell />}>
         <Wallet />
@@ -152,11 +177,11 @@ const appRoutes = [
   // NIC-41/NIC-60: Search results (Phase 1 + Phase 2). Non-lazy — reuses ArticleFeed/Tab/
   // PageShell from the home bundle; no heavy deps. Must appear before
   // /:handle so /search/* and /search rank above the dynamic segment.
-  { path: "/search/articles", element: <SearchResults tab="articles" /> },
-  { path: "/search/writers", element: <SearchResults tab="writers" /> },
-  { path: "/search/publications", element: <SearchResults tab="publications" /> },
-  { path: "/search/topics", element: <SearchResults tab="topics" /> },
-  { path: "/search", element: <SearchRedirect /> },
+  { path: "/search/articles", handle: noindexHandle, element: <SearchResults tab="articles" /> },
+  { path: "/search/writers", handle: noindexHandle, element: <SearchResults tab="writers" /> },
+  { path: "/search/publications", handle: noindexHandle, element: <SearchResults tab="publications" /> },
+  { path: "/search/topics", handle: noindexHandle, element: <SearchResults tab="topics" /> },
+  { path: "/search", handle: noindexHandle, element: <SearchRedirect /> },
   // NIC-43: Explore pages. Non-lazy — reuse home-bundle components
   // (PageShell, ArticleFeed, FollowButton, Avatar); no heavy deps.
   // Must appear before /:handle so /explore/* never falls through.
@@ -167,17 +192,18 @@ const appRoutes = [
   // NIC-261: Account self-view routes. Non-lazy — reuse home-bundle components
   // (AccountShell, ArticleFeed, Avatar). Must appear BEFORE /:handle so
   // /profile and /profile/edit are never swallowed by the dynamic segment.
-  { path: "/profile", element: <Profile /> },
-  { path: "/profile/edit", element: <ProfileEdit /> },
+  { path: "/profile", handle: noindexHandle, element: <Profile /> },
+  { path: "/profile/edit", handle: noindexHandle, element: <ProfileEdit /> },
   // Decide ID OIDC return route -- must be static (before /:handle) so the
   // /callback path is never captured by the dynamic writer-profile segment.
-  { path: "/callback", element: <DecideIdCallback /> },
+  { path: "/callback", handle: noindexHandle, element: <DecideIdCallback /> },
   // Activity hub (NIC-358) — static routes placed before /:handle so /activity
   // and /activity/:section never fall through to the dynamic writer-profile
   // segment. /activity redirects to the Following section.
-  { path: "/activity", element: <Navigate to="/activity/following" replace /> },
+  { path: "/activity", handle: noindexHandle, element: <Navigate to="/activity/following" replace /> },
   {
     path: "/activity/:section",
+    handle: noindexHandle,
     element: (
       <Suspense fallback={<ArticleLoadingShell />}>
         <Activity />
@@ -190,19 +216,21 @@ const appRoutes = [
   // React Router v7 ranks static routes above dynamic ones, so /new, /wallet,
   // /following, /write, /my-articles, /notifications never reach /:handle.
   { path: "/:handle", element: <WriterProfile /> },
-  { path: "/publication/:handle/manage/articles", element: <ManageArticles /> },
-  { path: "/publication/:handle/manage/performance", element: <PublicationPerformance /> },
-  { path: "/publication/:handle/manage/subscriptions", element: <SubscriptionsRedirect /> },
-  { path: "/publication/:handle/manage/subscribers", element: <ManageSubscribers /> },
-  { path: "/publication/:handle/manage/settings", element: <PublicationSettings /> },
-  { path: "/publication/:handle/manage/members", element: <PublicationMembers /> },
+  { path: "/publication/:handle/manage/articles", handle: noindexHandle, element: <ManageArticles /> },
+  { path: "/publication/:handle/manage/performance", handle: noindexHandle, element: <PublicationPerformance /> },
+  { path: "/publication/:handle/manage/subscriptions", handle: noindexHandle, element: <SubscriptionsRedirect /> },
+  { path: "/publication/:handle/manage/subscribers", handle: noindexHandle, element: <ManageSubscribers /> },
+  { path: "/publication/:handle/manage/settings", handle: noindexHandle, element: <PublicationSettings /> },
+  { path: "/publication/:handle/manage/members", handle: noindexHandle, element: <PublicationMembers /> },
   { path: "/publication/:h", element: <PublicationHome /> },
   // NIC-537: a category tab, /publication/:handle/:category-slug -- the old
   // app's shape, so shared links keep working. Two segments after the
   // handle (the manage routes) never reach it; the static "publication"
   // segment ranks it above the /:handle/:postIdAndBucket/:slug article URL.
   { path: "/publication/:h/:category", element: <PublicationHome /> },
-  { path: "*", element: <NotFound /> },
+  { path: "*", handle: noindexHandle, element: <NotFound /> },
+  // Old-app addresses (NIC-1160).
+  ...oldAddressRoutes,
 ];
 
 const router = createBrowserRouter([
@@ -217,6 +245,14 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// index.html's static tags (marked with the attribute) are the defaults for
+// readers that do not run JavaScript. The app removes them so each page's own
+// tags appear once. NIC-1161's prerendered pages will mark their static tags
+// the same way.
+document
+  .querySelectorAll("head [" + STATIC_HEAD_ATTR + "]")
+  .forEach((el) => el.remove());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

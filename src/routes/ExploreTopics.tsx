@@ -4,6 +4,8 @@ import { PageShell, CenteredMessage } from "../components/ui/CenteredMessage";
 import { TopicFollowPill } from "../features/article/sections/TopicFollowPill";
 import { useAllTags } from "../features/onboarding/useAllTags";
 import { exploreCopy } from "../constants/copy";
+import { PageHead } from "../lib/seo/PageHead";
+import { exploreTopicsTags } from "../lib/seo/pageHead";
 
 // NIC-139 — /explore/topics
 // All-topics Explore index. Renders a flex-wrap grid of topic pills from
@@ -48,7 +50,7 @@ export function ExploreTopics() {
 
   return (
     <PageShell>
-      <title>{`${title} ${exploreCopy.metaTitleSuffix}`}</title>
+      <PageHead tags={exploreTopicsTags()} />
       <main>
         <div className="mx-auto max-w-[calc(1312*var(--fpx))] px-4 md:px-8 lg:px-14">
           <h1 className="mt-8 text-center text-[length:calc(36*var(--fpx))] font-bold text-ink md:mt-10 lg:mt-12">

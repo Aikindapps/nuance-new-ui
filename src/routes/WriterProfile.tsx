@@ -13,6 +13,8 @@ import { useWriterProfile } from "../features/profile/hooks/useWriterProfile";
 import { useAuthorPosts } from "../features/profile/hooks/useAuthorPosts";
 import { CenteredMessage, PageShell } from "../components/ui/CenteredMessage";
 import { writerProfileCopy } from "../constants/copy";
+import { NoIndex, PageHead } from "../lib/seo/PageHead";
+import { writerTags } from "../lib/seo/pageHead";
 import { useAuth } from "../contexts/useAuth";
 import { useIsMobileViewport } from "../lib/useIsMobileViewport";
 import { SubscribeCard } from "../features/subscribe/SubscribeCard";
@@ -61,10 +63,13 @@ export function WriterProfile() {
   // Belt-and-suspenders reserved-handle guard (AC#7).
   if (RESERVED.has(handle)) {
     return (
-      <CenteredMessage
-        heading={writerProfileCopy.notFoundHeading}
-        body={writerProfileCopy.notFoundBody}
-      />
+      <>
+        <NoIndex />
+        <CenteredMessage
+          heading={writerProfileCopy.notFoundHeading}
+          body={writerProfileCopy.notFoundBody}
+        />
+      </>
     );
   }
 
@@ -108,10 +113,13 @@ function WriterProfileInner({ handle }: { handle: string }) {
   // Not found — canister returned err (handle doesn't exist).
   if (!profile.isLoading && profile.data === null) {
     return (
-      <CenteredMessage
-        heading={writerProfileCopy.notFoundHeading}
-        body={writerProfileCopy.notFoundBody}
-      />
+      <>
+        <NoIndex />
+        <CenteredMessage
+          heading={writerProfileCopy.notFoundHeading}
+          body={writerProfileCopy.notFoundBody}
+        />
+      </>
     );
   }
 
@@ -251,11 +259,16 @@ function WriterProfileInner({ handle }: { handle: string }) {
 
   return (
     <PageShell>
-      <title>
-        {author
-          ? `${author.displayName || `@${handle}`} ${writerProfileCopy.metaTitleSuffix}`
-          : "Nuance"}
-      </title>
+      {author && (
+        <PageHead
+          tags={writerTags(
+            handle,
+            author.displayName,
+            author.bio,
+            author.avatar,
+          )}
+        />
+      )}
       <main>
         {/* ── Profile header ── */}
         <section
