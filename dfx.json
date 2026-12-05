@@ -6,6 +6,12 @@
       "build": ["true"],
       "source": ["dist/"],
       "frontend": { "entrypoint": "dist/index.html" }
+    },
+    "nuance_prod": {
+      "type": "assets",
+      "build": ["true"],
+      "source": ["dist/"],
+      "frontend": { "entrypoint": "dist/index.html" }
     }
   },
   "output_env_file": ".env.dfx"

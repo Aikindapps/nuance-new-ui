@@ -1,5 +1,8 @@
 {
   "nuance_uat": {
     "ic": "t7yut-2iaaa-aaaah-quu3a-cai"
+  },
+  "nuance_prod": {
+    "ic": "exwqn-uaaaa-aaaaf-qaeaa-cai"
   }
 }

@@ -12,9 +12,9 @@ standalone [`aikindapps/nuance-frontend`](https://github.com/aikindapps/nuance-f
 
 - **Frontend only.** No Motoko changes.
 - **Local development + a personal UAT mainnet canister** (see [Deployment](#deployment)).
-  No production (`nuance.xyz`) deploys from this repository. `nuance.xyz` is
-  SNS-governed; any production update requires a community proposal + vote, and
-  the DAO performs the deploy.
+  `nuance.xyz` is SNS-governed; any production update requires a community
+  proposal + vote. This repo only prepares the upload and the proposal (see
+  [Deployment](#deployment)).
 
 ## Stack
 
@@ -105,9 +105,9 @@ case-preserved handle. See `docs/decisions.md` and source comments.
 
 ## Deployment
 
-**Production (`nuance.xyz`) is deferred.** It happens via the Nuance SNS DAO — a
-community proposal and vote — once the rebuild is screen-complete. Nothing in
-this repo deploys to prod.
+**Production (`nuance.xyz`) still changes only by a Nuance DAO vote.** This repo
+prepares the upload (a proposed batch on the site container) and the proposal
+that applies it; the DAO decides. Steps: [docs/release-prod.md](docs/release-prod.md).
 
 ### UAT mainnet canister
 

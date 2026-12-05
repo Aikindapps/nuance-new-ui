@@ -39,3 +39,6 @@ dist-ssr
 # from any clone target the same canister.
 .dfx/
 .env.dfx
+
+# Release records and signed proposal messages, never committed
+.release/
