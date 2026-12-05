@@ -68,7 +68,7 @@ export function EmailSignupWindow({
     >
       <label
         htmlFor={FIELD_ID}
-        className={`text-[length:calc(16*var(--fpx))] font-medium leading-[calc(24*var(--fpx))] ${sending ? "text-ink-60" : "text-ink"}`}
+        className={`text-label font-bold ${sending ? "text-ink-60" : "text-ink"}`}
       >
         {copy.emailLabel}
       </label>
@@ -109,8 +109,9 @@ export function EmailSignupWindow({
       {copy.cancel}
     </Button>
   );
+  const primaryWidthSx = full ? null : { width: "calc(180*var(--fpx))" };
   const primary = sent ? (
-    <Button fullWidth={full} sx={{ ...primaryButtonSx, ...fpxSx }} onClick={onClose}>
+    <Button fullWidth={full} sx={{ ...primaryButtonSx, ...fpxSx, ...primaryWidthSx }} onClick={onClose}>
       {copy.done}
     </Button>
   ) : (
@@ -119,7 +120,7 @@ export function EmailSignupWindow({
       sx={{
         ...primaryButtonSx,
         ...fpxSx,
-        ...(!full && (!retry || sending) ? { width: "calc(180*var(--fpx))" } : null),
+        ...primaryWidthSx,
       }}
       onClick={submit}
       disabled={sending}
@@ -163,7 +164,7 @@ export function EmailSignupWindow({
     <Popup
       titleId={EMAIL_SIGNUP_TITLE_ID}
       title={title}
-      titleClassName="self-start min-w-0 text-title-sm font-bold text-ink [overflow-wrap:anywhere]"
+      titleClassName="self-start min-w-0 text-title-md font-bold text-ink [overflow-wrap:anywhere]"
       onClose={onClose}
       closeAriaLabel={copy.closeAriaLabel}
       footer={
