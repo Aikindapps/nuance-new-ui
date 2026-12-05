@@ -36,7 +36,7 @@ export function EmailStopWindow({
 
   const textClass = isMobile
     ? "mt-4 text-[length:calc(16*var(--fpx))] font-normal leading-[calc(24*var(--fpx))]"
-    : "mt-2 max-w-[calc(400*var(--fpx))] text-body font-normal";
+    : "mt-2 text-body font-normal";
 
   const full = isMobile;
   const keep = (
