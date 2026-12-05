@@ -23,6 +23,7 @@ import {
   useSubscribeCard,
 } from "../features/subscribe/useSubscribeCard";
 import { useSubscribeWindow } from "../features/subscribe/useSubscribeWindow";
+import { EmailUpdatesButton } from "../features/emailSignup/EmailUpdatesButton";
 import { PublicationCtaBar } from "../features/publication/sections/PublicationCtaBar";
 import { isCtaEmpty } from "../features/publication/lib/cta";
 import { usePublicationSettings } from "../features/publication/hooks/usePublicationSettings";
@@ -253,10 +254,29 @@ function PublicationHomeInner({
                           )}
                         </div>
                       </div>
-                      <FollowButton
-                        targetHandle={pub.handle}
-                        label={publicationCopy.followButtonLabel}
-                      />
+                      {typeof canisterId === "string" ? (
+                        <div className="flex flex-col gap-4">
+                          <FollowButton
+                            targetHandle={pub.handle}
+                            label={publicationCopy.followButtonLabel}
+                            className="w-full"
+                          />
+                          <EmailUpdatesButton
+                            target={{
+                              kind: "publication",
+                              canisterId,
+                              handle: pub.handle,
+                              name: pub.displayName || pub.handle,
+                            }}
+                            className="w-full"
+                          />
+                        </div>
+                      ) : (
+                        <FollowButton
+                          targetHandle={pub.handle}
+                          label={publicationCopy.followButtonLabel}
+                        />
+                      )}
                     </div>
                   </div>
                   <SubscribeCard
@@ -318,10 +338,29 @@ function PublicationHomeInner({
                         </span>
                       </li>
                     </ul>
-                    <FollowButton
-                      targetHandle={pub.handle}
-                      label={publicationCopy.followButtonLabel}
-                    />
+                    {typeof canisterId === "string" ? (
+                      <div className="flex w-full flex-col gap-3 lg:gap-4">
+                        <FollowButton
+                          targetHandle={pub.handle}
+                          label={publicationCopy.followButtonLabel}
+                          className="w-full"
+                        />
+                        <EmailUpdatesButton
+                          target={{
+                            kind: "publication",
+                            canisterId,
+                            handle: pub.handle,
+                            name: pub.displayName || pub.handle,
+                          }}
+                          className="w-full"
+                        />
+                      </div>
+                    ) : (
+                      <FollowButton
+                        targetHandle={pub.handle}
+                        label={publicationCopy.followButtonLabel}
+                      />
+                    )}
                   </div>
                 </div>
                 {showCard && (

@@ -28,6 +28,8 @@ type SubscribeSheetProps = {
   // Stacked full-width buttons, primary first (pinned under the content).
   footer?: ReactNode;
   children: ReactNode;
+  // Title classes; defaults to the 18px title.
+  titleClassName?: string;
 };
 
 export function SubscribeSheet({
@@ -39,6 +41,7 @@ export function SubscribeSheet({
   hero,
   footer,
   children,
+  titleClassName = "text-body font-bold text-ink",
 }: SubscribeSheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; startY: number; dy: number } | null>(null);
@@ -120,7 +123,7 @@ export function SubscribeSheet({
           className={`min-h-0 flex-1 overflow-y-auto px-6 ${footer ? "" : "pb-6"}`}
         >
           {hero && <div className="mb-4 flex justify-center">{hero}</div>}
-          <h2 id={titleId} className="text-body font-bold text-ink">
+          <h2 id={titleId} className={titleClassName}>
             {title}
           </h2>
           {children}

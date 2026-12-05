@@ -28,6 +28,8 @@ type PopupProps = {
   // Width utility; defaults to the 696 design-pixel card. The pay-by-card
   // subscribe window passes the 864 card (NIC-621, frames 3085:11951 ff.).
   widthClassName?: string;
+  // Title classes; defaults to the 32px title.
+  titleClassName?: string;
 };
 
 export function Popup({
@@ -38,12 +40,13 @@ export function Popup({
   children,
   footer,
   widthClassName = "w-[calc(696*var(--fpx))]",
+  titleClassName = "text-title-md font-bold text-ink",
 }: PopupProps) {
   return (
     <div className={`${widthClassName} max-w-[calc(100vw-32px)] rounded-modal bg-white px-6 py-8 md:px-12 md:py-10`}>
       {/* Header row: title + close (Figma layer "Header" inside NUR / Popup) */}
       <div className="flex items-center justify-between">
-        <h2 id={titleId} className="text-title-md font-bold text-ink">
+        <h2 id={titleId} className={titleClassName}>
           {title}
         </h2>
         <IconButton

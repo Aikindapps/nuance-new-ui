@@ -20,6 +20,7 @@ import { useIsMobileViewport } from "../lib/useIsMobileViewport";
 import { SubscribeCard } from "../features/subscribe/SubscribeCard";
 import { useSubscribeCard } from "../features/subscribe/useSubscribeCard";
 import { useSubscribeWindow } from "../features/subscribe/useSubscribeWindow";
+import { EmailUpdatesButton } from "../features/emailSignup/EmailUpdatesButton";
 
 // Reserved single-segment routes that must never fall through to this dynamic
 // route. React Router v7 ranks static paths above dynamic ones, so this guard
@@ -209,11 +210,31 @@ function WriterProfileInner({ handle }: { handle: string }) {
         {author.bio}
       </p>
     );
+    const showEmailButton = authSettled && !isOwn;
+    const emailTarget = {
+      kind: "writer" as const,
+      handle: author.handle,
+      name: author.displayName || "@" + author.handle,
+    };
     const follow = (
       <FollowButton
         targetHandle={author.handle}
         label={writerProfileCopy.followButtonLabel}
+        className={showEmailButton && !left ? "w-full lg:w-auto" : undefined}
       />
+    );
+    const actions = !showEmailButton ? (
+      follow
+    ) : left ? (
+      <div className="flex flex-wrap items-center gap-4">
+        {follow}
+        <EmailUpdatesButton target={emailTarget} />
+      </div>
+    ) : (
+      <div className="flex w-full flex-col gap-3 lg:w-auto lg:flex-row lg:justify-center lg:gap-4">
+        {follow}
+        <EmailUpdatesButton target={emailTarget} className="w-full lg:w-auto" />
+      </div>
     );
 
     if (left) {
@@ -227,7 +248,7 @@ function WriterProfileInner({ handle }: { handle: string }) {
                 {details}
                 {bio}
               </div>
-              {follow}
+              {actions}
             </div>
           </div>
           <SubscribeCard
@@ -245,7 +266,7 @@ function WriterProfileInner({ handle }: { handle: string }) {
         {nameBlock}
         {details}
         {bio}
-        {follow}
+        {actions}
         {showCard && (
           <div className="mt-2 w-full">
             <SubscribeCard
