@@ -29,6 +29,7 @@ import type {
   UserListItem,
   Result_10,
   VerifyResult,
+  EmailVerificationResult,
 } from "../candid/User/User";
 import type { Content, Result as StorageResult } from "../candid/Storage/Storage";
 import type {
@@ -136,6 +137,26 @@ export type ActorsValue = {
   // state value, verifyPoh exchanges the callback code+state for a PoH proof.
   createDecideIdState: (redirectUri: string) => Promise<Result_10>;
   verifyPoh: (code: string, state: string, redirectUri: string) => Promise<VerifyResult>;
+  // Email updates (NIC-1153) -- update calls on the User canister; the two
+  // subscribe calls email a confirm link built on verificationBaseUrl.
+  // Subscribe by email to a writer (NIC-1153).
+  subscribeToAuthorByEmail: (handle: string, email: string, verificationBaseUrl: string) => Promise<Result_10>;
+  // Subscribe by email to a publication (NIC-1153).
+  subscribeToPublicationByEmail: (
+    publicationCanisterId: string,
+    publicationHandle: string,
+    publicationDisplayName: string,
+    email: string,
+    verificationBaseUrl: string,
+  ) => Promise<Result_10>;
+  // Confirm an email subscription from the emailed token; single use (NIC-1153).
+  verifyEmailSubscription: (token: string) => Promise<EmailVerificationResult>;
+  // Unsubscribe from the emailed link's token + address (NIC-1153).
+  unsubscribeEmailByToken: (token: string, email: string) => Promise<Result_10>;
+  // Query: is the signed-in caller email-subscribed to this writer/publication (NIC-1153).
+  isEmailSubscribedByCaller: (authorHandle: string, publicationCanisterId: string | null) => Promise<boolean>;
+  // Unsubscribe the signed-in caller's email subscription (NIC-1153).
+  unsubscribeEmailByCaller: (authorHandle: string, publicationCanisterId: string | null) => Promise<Result_10>;
   // Every tag on the platform — drives the TopicsModal tag list.
   getAllTags: () => Promise<Array<TagModel>>;
   // Follows the given tag IDs for the authed caller (TopicsModal "Done").

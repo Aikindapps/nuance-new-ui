@@ -44,6 +44,7 @@ test("T3: routeFor maps paths to copy kinds exactly as B1", () => {
     "new", "following", "write", "my-articles", "notifications", "wallet", "search",
     "explore", "profile", "callback", "activity", "user", "my-profile", "article",
     "register", "timed-out", "metrics", "assets",
+    "verify-email", "unsubscribe",
   ]) {
     assert.equal(routeFor("/" + first), null, "/" + first);
     assert.equal(routeFor(`/${first}/${seg}/slug`), null, `/${first}/3 segments`);

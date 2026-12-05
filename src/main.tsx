@@ -31,6 +31,8 @@ import { ExplorePublications } from "./routes/ExplorePublications";
 import { ExploreWriters } from "./routes/ExploreWriters";
 import { ExploreTopics } from "./routes/ExploreTopics";
 import { NotFound } from "./routes/NotFound";
+import { VerifyEmail } from "./routes/VerifyEmail";
+import { Unsubscribe } from "./routes/Unsubscribe";
 import { Profile, ProfileEdit } from "./routes/Profile";
 import { DecideIdCallback } from "./routes/DecideIdCallback";
 import { ArticleLoadingShell } from "./features/article/sections/ArticleLoadingShell";
@@ -210,6 +212,9 @@ const appRoutes = [
       </Suspense>
     ),
   },
+  // NIC-1153: email links; static, before /:handle; trailing slash matches too.
+  { path: "/verify-email", handle: noindexHandle, element: <VerifyEmail /> },
+  { path: "/unsubscribe", handle: noindexHandle, element: <Unsubscribe /> },
   // NIC-42: Writer profile, Publication home, 404 catch-all.
   // Non-lazy — these reuse home-bundle components (ArticleFeed, Avatar,
   // FollowButton) and pull in no heavy deps, so a separate chunk buys nothing.

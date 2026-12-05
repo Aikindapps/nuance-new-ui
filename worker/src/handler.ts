@@ -38,6 +38,7 @@ const RESERVED = new Set([
   "search", "explore", "profile", "callback", "activity", "user",
   "my-profile", "article", "register", "timed-out", "metrics", "assets",
   "publication",
+  "verify-email", "unsubscribe",
 ]);
 
 const COPY_HEADERS: Record<string, string> = {

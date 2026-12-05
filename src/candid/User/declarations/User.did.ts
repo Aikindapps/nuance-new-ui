@@ -9,6 +9,12 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { Principal } from '@icp-sdk/core/principal';
 import { IDL } from '@icp-sdk/core/candid';
 
+// Hand-added methods (NIC-1153, email updates) -- not yet in the generated
+// bindings; kept in the bindgen shape so a regeneration can replace them:
+//   * subscribeToAuthorByEmail / subscribeToPublicationByEmail
+//   * verifyEmailSubscription / unsubscribeEmailByToken
+//   * isEmailSubscribedByCaller (query) / unsubscribeEmailByCaller
+
 export type AddPublicationReturn = { 'ok' : User__1 } |
   { 'err' : string };
 export type CanisterCyclesAggregatedData = BigUint64Array;
@@ -83,6 +89,8 @@ export type RemovePublicationReturn = { 'ok' : User__1 } |
 export type Result = { 'ok' : User } |
   { 'err' : string };
 export type Result_1 = { 'ok' : null } |
+  { 'err' : string };
+export type EmailVerificationResult = { 'ok' : { 'email' : string, 'authorHandle' : string } } |
   { 'err' : string };
 export type Result_10 = { 'ok' : string } |
   { 'err' : string };
@@ -318,6 +326,15 @@ export interface _SERVICE {
     Result
   >,
   'createDecideIdState' : ActorMethod<[string], Result_10>,
+  'subscribeToAuthorByEmail' : ActorMethod<[string, string, string], Result_10>,
+  'subscribeToPublicationByEmail' : ActorMethod<
+    [string, string, string, string, string],
+    Result_10
+  >,
+  'verifyEmailSubscription' : ActorMethod<[string], EmailVerificationResult>,
+  'unsubscribeEmailByToken' : ActorMethod<[string, string], Result_10>,
+  'isEmailSubscribedByCaller' : ActorMethod<[string, [] | [string]], boolean>,
+  'unsubscribeEmailByCaller' : ActorMethod<[string, [] | [string]], Result_10>,
   'validate' : ActorMethod<[any], Validate>,
   'verifyPoh' : ActorMethod<[string, string, string], VerifyResult>,
 }
@@ -363,6 +380,10 @@ export const idlFactory: IDL.InterfaceFactory = ({ IDL }) => {
     'err' : IDL.Text,
   });
   const Result_10 = IDL.Variant({ 'ok' : IDL.Text, 'err' : IDL.Text });
+  const EmailVerificationResult = IDL.Variant({
+    'ok' : IDL.Record({ 'email' : IDL.Text, 'authorHandle' : IDL.Text }),
+    'err' : IDL.Text,
+  });
   const Result_1 = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
   const User = IDL.Record({
     'bio' : IDL.Text,
@@ -708,6 +729,28 @@ export const idlFactory: IDL.InterfaceFactory = ({ IDL }) => {
         [],
       ),
     'createDecideIdState' : IDL.Func([IDL.Text], [Result_10], []),
+    'subscribeToAuthorByEmail' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Text],
+        [Result_10],
+        [],
+      ),
+    'subscribeToPublicationByEmail' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text],
+        [Result_10],
+        [],
+      ),
+    'verifyEmailSubscription' : IDL.Func([IDL.Text], [EmailVerificationResult], []),
+    'unsubscribeEmailByToken' : IDL.Func([IDL.Text, IDL.Text], [Result_10], []),
+    'isEmailSubscribedByCaller' : IDL.Func(
+        [IDL.Text, IDL.Opt(IDL.Text)],
+        [IDL.Bool],
+        ['query'],
+      ),
+    'unsubscribeEmailByCaller' : IDL.Func(
+        [IDL.Text, IDL.Opt(IDL.Text)],
+        [Result_10],
+        [],
+      ),
     'validate' : IDL.Func([IDL.Reserved], [Validate], []),
     'verifyPoh' : IDL.Func([IDL.Text, IDL.Text, IDL.Text], [VerifyResult], []),
   });

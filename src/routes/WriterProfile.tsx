@@ -33,6 +33,8 @@ const RESERVED = new Set([
   "notifications",
   "wallet",
   "publication",
+  "verify-email",
+  "unsubscribe",
 ]);
 
 // Normalise a handle param: strip a leading "@" and lowercase.

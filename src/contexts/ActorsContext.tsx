@@ -165,6 +165,42 @@ export function ActorsProvider({ children }: { children: ReactNode }) {
         const actor = await userPromise;
         return actor.verifyPoh(code, state, redirectUri);
       },
+      subscribeToAuthorByEmail: async (handle, email, verificationBaseUrl) => {
+        const actor = await userPromise;
+        return actor.subscribeToAuthorByEmail(handle, email, verificationBaseUrl);
+      },
+      subscribeToPublicationByEmail: async (
+        publicationCanisterId,
+        publicationHandle,
+        publicationDisplayName,
+        email,
+        verificationBaseUrl,
+      ) => {
+        const actor = await userPromise;
+        return actor.subscribeToPublicationByEmail(
+          publicationCanisterId,
+          publicationHandle,
+          publicationDisplayName,
+          email,
+          verificationBaseUrl,
+        );
+      },
+      verifyEmailSubscription: async (token) => {
+        const actor = await userPromise;
+        return actor.verifyEmailSubscription(token);
+      },
+      unsubscribeEmailByToken: async (token, email) => {
+        const actor = await userPromise;
+        return actor.unsubscribeEmailByToken(token, email);
+      },
+      isEmailSubscribedByCaller: async (authorHandle, publicationCanisterId) => {
+        const actor = await userPromise;
+        return actor.isEmailSubscribedByCaller(authorHandle, publicationCanisterId);
+      },
+      unsubscribeEmailByCaller: async (authorHandle, publicationCanisterId) => {
+        const actor = await userPromise;
+        return actor.unsubscribeEmailByCaller(authorHandle, publicationCanisterId);
+      },
       getAllTags: async () => {
         const actor = await postCorePromise;
         return actor.getAllTags();
