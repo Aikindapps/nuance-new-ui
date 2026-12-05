@@ -62,6 +62,11 @@ that the two sign-in files in `dist/.well-known/` match `public-prod/.well-known
 with `dfx deploy nuance_prod --network ic --by-proposal`. dfx may ask for the identity passphrase
 more than once; type it at the prompt (the script never captures dfx's terminal output).
 
+After the build it runs the sitemap snapshot (`npm run snapshot`): it reads every public article, writer
+and publication from the live canisters (anonymous query calls) and writes `dist/sitemap.xml` plus its
+child files into `dist/`, so the upload carries them. It takes under a minute (about 10 seconds with a good
+connection). If it fails, the script stops with `REFUSED:` and nothing is uploaded; run it again.
+
 It ends with the commit, the **batch id** and the **evidence**, and saves them in
 `.release/ic-batch-<N>.env` (never committed). Any line starting `REFUSED:` means nothing was
 uploaded; fix what it says and run again.

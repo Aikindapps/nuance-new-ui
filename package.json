@@ -10,6 +10,8 @@
     "build:prod": "VITE_DEPLOY_TARGET=prod tsc -b && VITE_DEPLOY_TARGET=prod vite build",
     "deploy:uat": "./scripts/deploy-uat.sh",
     "lint": "eslint .",
+    "snapshot": "node scripts/snapshot.mjs",
+    "check:snapshot": "node scripts/snapshot/check.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
