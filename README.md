@@ -144,6 +144,12 @@ signing in on UAT with the *same* Google account as `nuance.xyz` produces a
 across canisters. Only a `VITE_DEPLOY_TARGET=prod` build (served from the
 whitelisted prod origin) carries existing principals over.
 
+**Prod-only files.** `public-prod/` holds files only the production build ships
+(currently the two sign-in files in `.well-known/`). A `VITE_DEPLOY_TARGET=prod`
+build copies them into `dist/` after `public/`, overwriting same-named files;
+UAT/dev builds never include them. `public/.ic-assets.json5` keeps
+`.well-known` in the upload.
+
 **Note on `canister_ids.json`.** The dfx-generated `canister_ids.json` at the
 **repo root** holds the public UAT canister id and is committed on purpose, so
 deploys from any clone target the same canister. Do not confuse it with

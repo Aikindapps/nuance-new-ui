@@ -35,4 +35,15 @@
     "match": "**/*",
     "enable_aliasing": true,
   },
+  // NIC-1158: prod-only sign-in files. Older dfx versions skip dot-folders in
+  // the sync unless told not to, and an upload deletes what it doesn't carry.
+  { "match": ".well-known", "ignore": false },
+  {
+    "match": ".well-known/ii-alternative-origins",
+    "headers": {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+    },
+    "ignore": false,
+  },
 ]
