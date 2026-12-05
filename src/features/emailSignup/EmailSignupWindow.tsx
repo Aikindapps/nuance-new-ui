@@ -8,22 +8,13 @@ import { useIsMobileViewport } from "../../lib/useIsMobileViewport";
 import { emailSignupCopy as copy } from "./emailSignupCopy";
 import type { EmailSignupTarget } from "./emailSignup";
 import { useEmailSignup } from "./useEmailSignup";
+import { disabledCancelSx, fpxSx } from "./windowButtonSx";
 
 // DOM id for the Modal service's aria-labelledby.
 export const EMAIL_SIGNUP_TITLE_ID = "email-signup-title";
 
 const FIELD_ID = "email-signup-field";
 const ERROR_ID = "email-signup-error";
-
-// The app's MUI buttons are a fixed 48px; scale them with the page.
-const fpxSx = { height: "calc(48*var(--fpx))", px: "calc(24*var(--fpx))" };
-const disabledCancelSx = {
-  "&.Mui-disabled": {
-    color: "var(--color-brand-purple)",
-    border: "1px solid var(--color-brand-purple)",
-    opacity: 0.5,
-  },
-};
 
 // Email field + signup state, in the desktop window (NIC-1154) or the phone
 // sheet; chosen with the same seam as LoginModal.

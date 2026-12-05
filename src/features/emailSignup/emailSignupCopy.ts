@@ -24,5 +24,14 @@ export const emailSignupCopy = {
   errPublicationNotFound:
     "We couldn't find this publication. Reload the page and try again.",
   errCouldntSend: "We couldn't send the email. Try again later.",
+  onLabel: "Email updates on",
+  stopTitle: "Stop emails from {name}?",
+  stopBody:
+    "We'll stop emailing you when {name} publishes. You can sign up again any time.",
+  keep: "Keep emails",
+  unsubscribe: "Unsubscribe",
+  unsubscribing: "Unsubscribing…",
+  errStop: "Couldn't unsubscribe. Check your connection and try again.",
+  stopped: "You won't get emails from {name} any more.",
   errUnreachable: "Couldn't reach Nuance. Check your connection and try again.",
 };

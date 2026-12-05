@@ -1,3 +1,4 @@
+import type { Result_10 } from "../../candid/User/User";
 import { emailSignupCopy as copy } from "./emailSignupCopy";
 
 export type EmailSignupTarget =
@@ -67,4 +68,25 @@ export function refusalMessage(err: string, target: EmailSignupTarget): string {
     default:
       return copy.errCouldntSend;
   }
+}
+
+// Server answer of unsubscribeEmailByCaller -> what the stop window does next.
+// "No active email subscription..." means the emails are already off.
+export function stopOutcome(result: Result_10): "done" | "login" | "error" {
+  if (result.__kind__ === "ok") return "done";
+  const e = result.err.trim();
+  if (e === "No active email subscription found for this account.") return "done";
+  if (e === "Login required.") return "login";
+  return "error";
+}
+
+// React Query key of the "does this account get these emails" check.
+export function emailSubscribedKey(principalText: string, target: EmailSignupTarget) {
+  return [
+    "email-subscribed",
+    principalText,
+    target.kind,
+    target.handle.toLowerCase(),
+    target.kind === "publication" ? target.canisterId : null,
+  ] as const;
 }
