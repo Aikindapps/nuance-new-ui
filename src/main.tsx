@@ -37,7 +37,7 @@ import { Profile, ProfileEdit } from "./routes/Profile";
 import { DecideIdCallback } from "./routes/DecideIdCallback";
 import { ArticleLoadingShell } from "./features/article/sections/ArticleLoadingShell";
 import { NoIndex } from "./lib/seo/PageHead";
-import { STATIC_HEAD_ATTR } from "./lib/seo/pageHead";
+import { STATIC_HEAD_ATTR } from "./lib/seo/headTags";
 import { oldAddressRoutes } from "./routes/oldAddresses";
 
 // Article route ships as its own chunk — DOMPurify + Crimson Text + every

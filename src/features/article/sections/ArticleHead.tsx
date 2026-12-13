@@ -6,11 +6,11 @@ import {
   articleExtraMeta,
   articleJsonLd,
   articleTags,
-} from "../../../lib/seo/pageHead";
+} from "../../../lib/seo/headTags";
 
 // Dynamic article SEO. The common tag set (title, description, canonical,
 // Open Graph, Twitter card) comes from the shared article builder in
-// lib/seo/pageHead and is rendered by PageHead; this component adds the
+// lib/seo/headTags and is rendered by PageHead; this component adds the
 // article-only extras (article:* meta and JSON-LD), built by the same module
 // so the Cloudflare Worker's copies (worker/) emit identical tags. React 19
 // hoists the tags into <head>; the static defaults in index.html are removed

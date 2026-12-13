@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { PageTags } from "./pageHead";
+import type { PageTags } from "./headTags";
 
 // Renders a page's head tags. React 19 hoists <title>, <meta> and <link>
 // into <head>; index.html's static copies are removed on start (main.tsx),

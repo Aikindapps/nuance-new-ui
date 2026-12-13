@@ -1,7 +1,7 @@
 // Sitemap builder for the production upload (NIC-1162). PURE: records in,
 // files out. No I/O, no clock, no environment, so identical input in any
 // order gives identical bytes in any time zone.
-import { SITE_ORIGIN, canonicalUrl } from "../../src/lib/seo/pageHead";
+import { SITE_ORIGIN, canonicalUrl } from "../../src/lib/seo/headTags";
 
 export type SnapshotRecord = {
   url: string;

@@ -5,7 +5,7 @@ import { useTopicPosts } from "../features/explore/hooks/useTopicPosts";
 import { TopicFollowButton } from "../features/explore/sections/TopicFollowButton";
 import { exploreCopy } from "../constants/copy";
 import { PageHead } from "../lib/seo/PageHead";
-import { topicTags } from "../lib/seo/pageHead";
+import { topicTags } from "../lib/seo/headTags";
 
 // NIC-43 — /explore/topic/:tag
 // Displays a feed of articles tagged with the given topic.

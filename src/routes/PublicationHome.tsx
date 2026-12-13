@@ -15,7 +15,7 @@ import { usePublicationCta } from "../features/publication/hooks/usePublicationC
 import { CenteredMessage, PageShell } from "../components/ui/CenteredMessage";
 import { publicationCopy } from "../constants/copy";
 import { NoIndex, PageHead } from "../lib/seo/PageHead";
-import { publicationTags } from "../lib/seo/pageHead";
+import { publicationTags } from "../lib/seo/headTags";
 import { useIsMobileViewport } from "../lib/useIsMobileViewport";
 import { SubscribeCard } from "../features/subscribe/SubscribeCard";
 import {

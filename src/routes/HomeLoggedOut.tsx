@@ -17,7 +17,7 @@ import { PopularPublications } from "../features/home/sections/PopularPublicatio
 import { useArticles } from "../features/home/hooks/useArticles";
 import { useInView } from "../lib/useInView";
 import { PageHead } from "../lib/seo/PageHead";
-import { homeTags } from "../lib/seo/pageHead";
+import { homeTags } from "../lib/seo/headTags";
 import { homeMetadata, homeStatus } from "../constants/copy";
 import { splitFeaturedRows } from "../features/home/sections/featuredRows";
 

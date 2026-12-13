@@ -5,7 +5,7 @@ import { ExploreWriterCard } from "../features/explore/sections/ExploreWriterCar
 import { useAllWriters } from "../features/explore/hooks/useAllWriters";
 import { exploreCopy } from "../constants/copy";
 import { PageHead } from "../lib/seo/PageHead";
-import { exploreWritersTags } from "../lib/seo/pageHead";
+import { exploreWritersTags } from "../lib/seo/headTags";
 
 // NIC-292 — /explore/writers
 // Lists ALL writers from the full handle registry (publications excluded).

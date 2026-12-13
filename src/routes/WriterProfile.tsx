@@ -14,7 +14,7 @@ import { useAuthorPosts } from "../features/profile/hooks/useAuthorPosts";
 import { CenteredMessage, PageShell } from "../components/ui/CenteredMessage";
 import { writerProfileCopy } from "../constants/copy";
 import { NoIndex, PageHead } from "../lib/seo/PageHead";
-import { writerTags } from "../lib/seo/pageHead";
+import { writerTags } from "../lib/seo/headTags";
 import { useAuth } from "../contexts/useAuth";
 import { useIsMobileViewport } from "../lib/useIsMobileViewport";
 import { SubscribeCard } from "../features/subscribe/SubscribeCard";

@@ -5,7 +5,7 @@ import { ExplorePublicationRow } from "../features/explore/sections/ExplorePubli
 import { useAllPublications } from "../features/explore/hooks/useAllPublications";
 import { exploreCopy } from "../constants/copy";
 import { PageHead } from "../lib/seo/PageHead";
-import { explorePublicationsTags } from "../lib/seo/pageHead";
+import { explorePublicationsTags } from "../lib/seo/headTags";
 
 // NIC-43 / NIC-291 — /explore/publications
 // Paginated list of ALL publications, sourced from the full publication registry

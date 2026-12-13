@@ -13,7 +13,7 @@ import {
   writerTags,
   type ArticleSeoInput,
   type PageTags,
-} from "../../src/lib/seo/pageHead";
+} from "../../src/lib/seo/headTags";
 import { formatIsoDate } from "../../src/features/article/lib/articleSeo";
 import {
   nftPurchaseCopy,

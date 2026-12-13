@@ -15,7 +15,7 @@ import { HomePublicationsView } from "../features/home/sections/HomePublications
 import { HomeWritersView } from "../features/home/sections/HomeWritersView";
 import { heroCopy, homeMetadata } from "../constants/copy";
 import { PageHead } from "../lib/seo/PageHead";
-import { homeTags } from "../lib/seo/pageHead";
+import { homeTags } from "../lib/seo/headTags";
 
 export type HomeLoggedInTab = "popular" | "following" | "new";
 

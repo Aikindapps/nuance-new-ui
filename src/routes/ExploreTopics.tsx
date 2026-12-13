@@ -5,7 +5,7 @@ import { TopicFollowPill } from "../features/article/sections/TopicFollowPill";
 import { useAllTags } from "../features/onboarding/useAllTags";
 import { exploreCopy } from "../constants/copy";
 import { PageHead } from "../lib/seo/PageHead";
-import { exploreTopicsTags } from "../lib/seo/pageHead";
+import { exploreTopicsTags } from "../lib/seo/headTags";
 
 // NIC-139 — /explore/topics
 // All-topics Explore index. Renders a flex-wrap grid of topic pills from
